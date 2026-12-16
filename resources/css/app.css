@@ -8,18 +8,26 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    --color-javora-50: #eff8fb;
-    --color-javora-100: #d7eef4;
-    --color-javora-200: #b3dfe9;
-    --color-javora-500: #117a99;
-    --color-javora-600: #0b5d75;
-    --color-javora-700: #08495c;
-    --color-javora-800: #073b4b;
-    --color-javora-900: #052c38;
+    /* Primary Brand Navy — matches the Javora cup & wordmark (#131C2E) */
+    --color-javora-50: #f3f5f9;
+    --color-javora-100: #e3e8f1;
+    --color-javora-200: #c5d0e3;
+    --color-javora-500: #253657;
+    --color-javora-600: #131c2e;
+    --color-javora-700: #0e1625;
+    --color-javora-800: #0a101c;
+    --color-javora-900: #070b14;
+
+    /* Secondary Brand Orange — matches the Javora checkmark & sparkle (#F26532) */
+    --color-javora-accent-50: #fff4ef;
+    --color-javora-accent-100: #ffe4d8;
+    --color-javora-accent-400: #ff8254;
+    --color-javora-accent-500: #f26532;
+    --color-javora-accent-600: #d94e1f;
 }
 
 @layer base {
     body {
-        @apply bg-slate-50 text-slate-800 antialiased selection:bg-javora-100 selection:text-javora-900;
+        @apply bg-slate-50 text-javora-600 antialiased selection:bg-javora-accent-100 selection:text-javora-700;
     }
 }

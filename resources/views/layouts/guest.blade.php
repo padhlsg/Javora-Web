@@ -7,6 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'Javora — Kuis Latihan OOP Java')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,19 +16,22 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-slate-50 font-sans text-slate-800">
+<body class="min-h-screen bg-slate-50 font-sans text-javora-600">
     {{-- Animasi singkat pengecekan sesi sesuai alur Javora --}}
     <div id="session-loader"
         class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white transition-opacity duration-300"
         aria-hidden="true">
-        <div class="flex items-center gap-2.5">
-            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white ring-1 ring-slate-200/80 shadow-md shadow-slate-200/70">
-                <x-javora-logo class="h-8 w-8 text-[#131c2e]" />
+        <div class="flex items-center gap-3">
+            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white ring-1 ring-slate-200/80 shadow-md shadow-slate-200/60">
+                <x-javora-logo class="h-9 w-9 text-[#131c2e]" />
             </span>
-            <span class="text-2xl font-extrabold tracking-tight text-javora-600">Javora</span>
+            <div class="text-left">
+                <span class="block text-2xl font-extrabold leading-none tracking-tight text-javora-600">Javora</span>
+                <span class="mt-1 block text-[10px] font-semibold tracking-[0.18em] uppercase text-slate-400">Java Quiz Platform</span>
+            </div>
         </div>
-        <div class="mt-4 h-1 w-32 overflow-hidden rounded-full bg-slate-100">
-            <div class="h-full w-1/2 animate-pulse rounded-full bg-javora-600"></div>
+        <div class="mt-5 h-1 w-36 overflow-hidden rounded-full bg-slate-100">
+            <div class="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-r from-javora-600 to-javora-accent-500"></div>
         </div>
     </div>
 

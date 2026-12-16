@@ -10,12 +10,12 @@
         </span>
 
         <div class="mt-4">
-            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider {{ auth()->user()->isAdmin() ? 'bg-amber-100 text-amber-800' : 'bg-javora-100 text-javora-800' }}">
+            <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider {{ auth()->user()->isAdmin() ? 'bg-javora-accent-50 text-javora-accent-600 ring-1 ring-javora-accent-100' : 'bg-javora-50 text-javora-600 ring-1 ring-javora-200/70' }}">
                 {{ auth()->user()->isAdmin() ? 'Admin' : 'Mahasiswa' }}
             </span>
         </div>
 
-        <h1 class="mt-3 text-2xl font-extrabold text-slate-900">
+        <h1 class="mt-3 text-2xl font-extrabold text-javora-600">
             Halo, {{ auth()->user()->name }}!
         </h1>
         <p class="mt-1.5 text-sm text-slate-500">
@@ -30,7 +30,7 @@
             @csrf
             <button
                 type="submit"
-                class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white transition hover:bg-slate-800 cursor-pointer"
+                class="w-full rounded-xl bg-javora-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-javora-600/20 transition hover:bg-javora-500 focus:outline-none focus:ring-2 focus:ring-javora-accent-500/40 cursor-pointer"
             >
                 Keluar (Logout)
             </button>

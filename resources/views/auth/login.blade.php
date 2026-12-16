@@ -5,23 +5,23 @@
 @section('content')
 <div class="min-h-screen flex flex-col lg:grid lg:grid-cols-12">
     {{-- Panel kiri khusus desktop: identitas Javora & pratinjau kode OOP Java --}}
-    <section class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-between bg-gradient-to-br from-javora-900 via-javora-800 to-slate-900 p-10 xl:p-14 text-white relative overflow-hidden">
-        <div class="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-javora-500/20 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl"></div>
+    <section class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-between bg-gradient-to-br from-javora-900 via-javora-600 to-javora-500 p-10 xl:p-14 text-white relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-javora-accent-500/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-javora-500/35 blur-3xl"></div>
 
-        <div class="relative z-10 flex items-center gap-3">
-            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/95 ring-1 ring-white/20 shadow-md">
-                <x-javora-logo class="h-8 w-8 text-[#131c2e]" />
+        <div class="relative z-10 flex items-center gap-3.5">
+            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white ring-1 ring-white/25 shadow-lg shadow-black/20">
+                <x-javora-logo class="h-9 w-9 text-[#131c2e]" />
             </span>
             <div>
-                <p class="text-xl font-extrabold tracking-tight">Javora</p>
-                <p class="text-xs text-javora-200/80">Kuis Latihan OOP Java Interaktif</p>
+                <p class="text-xl font-extrabold leading-none tracking-tight">Javora</p>
+                <p class="mt-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-slate-300">Java Quiz Platform</p>
             </div>
         </div>
 
         <div class="relative z-10 my-auto py-8 max-w-xl">
-            <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 ring-1 ring-white/15">
-                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-javora-accent-400 ring-1 ring-white/15">
+                <span class="h-2 w-2 rounded-full bg-javora-accent-500"></span>
                 Latihan Mandiri OOP Java
             </span>
 
@@ -34,12 +34,12 @@
             </p>
 
             {{-- Kartu pratinjau kode Java --}}
-            <div class="mt-8 rounded-2xl bg-slate-950/85 ring-1 ring-white/10 shadow-2xl overflow-hidden">
+            <div class="mt-8 rounded-2xl bg-javora-900/90 ring-1 ring-white/10 shadow-2xl overflow-hidden">
                 <div class="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
                     <div class="flex items-center gap-1.5">
-                        <span class="h-2.5 w-2.5 rounded-full bg-rose-400/80"></span>
+                        <span class="h-2.5 w-2.5 rounded-full bg-javora-accent-500/90"></span>
                         <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span>
-                        <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
+                        <span class="h-2.5 w-2.5 rounded-full bg-slate-400/70"></span>
                     </div>
                     <span class="font-mono text-[11px] text-slate-400">Main.java</span>
                 </div>
@@ -48,8 +48,8 @@
     <span class="text-amber-300">Mahasiswa</span>(<span class="text-sky-400">String</span> nama) {
         <span class="text-purple-400">this</span>.nama = nama;
     }
-    <span class="text-sky-400">void</span> <span class="text-emerald-300">sapa</span>() {
-        System.out.<span class="text-emerald-300">println</span>(<span class="text-amber-200">"Halo, "</span> + nama + <span class="text-amber-200">"!"</span>);
+    <span class="text-sky-400">void</span> <span class="text-javora-accent-400">sapa</span>() {
+        System.out.<span class="text-javora-accent-400">println</span>(<span class="text-amber-200">"Halo, "</span> + nama + <span class="text-amber-200">"!"</span>);
     }
 }</code></pre>
             </div>
@@ -57,7 +57,7 @@
             {{-- Ringkasan fitur gamifikasi --}}
             <div class="mt-6 grid grid-cols-3 gap-3">
                 <div class="rounded-xl bg-white/5 p-3.5 ring-1 ring-white/10">
-                    <p class="text-lg font-bold text-emerald-300">+10 XP</p>
+                    <p class="text-lg font-bold text-javora-accent-400">+10 XP</p>
                     <p class="text-xs text-slate-300 mt-0.5">Tiap jawaban benar</p>
                 </div>
                 <div class="rounded-xl bg-white/5 p-3.5 ring-1 ring-white/10">
@@ -81,31 +81,34 @@
         <div class="mx-auto w-full max-w-md lg:rounded-3xl lg:bg-white lg:p-8 lg:shadow-xl lg:shadow-slate-200/70 lg:ring-1 lg:ring-slate-200/80">
             {{-- Header Brand (tampil di mobile & card) --}}
             <div class="flex flex-col items-center text-center">
-                <div class="flex items-center gap-2">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200/80 shadow-sm">
-                        <x-javora-logo class="h-7 w-7 text-[#131c2e]" />
+                <div class="flex items-center gap-2.5">
+                    <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200/80 shadow-sm">
+                        <x-javora-logo class="h-8 w-8 text-[#131c2e]" />
                     </span>
-                    <span class="text-xl font-extrabold tracking-tight text-javora-600">Javora</span>
+                    <div class="text-left">
+                        <span class="block text-xl font-extrabold leading-none tracking-tight text-javora-600">Javora</span>
+                        <span class="mt-0.5 block text-[9px] font-semibold tracking-[0.16em] uppercase text-slate-400">Java Quiz Platform</span>
+                    </div>
                 </div>
 
                 {{-- Banner ilustrasi kode ringkas khusus mobile (seperti kartu atas di mockup) --}}
-                <div class="mt-5 w-full rounded-2xl bg-gradient-to-br from-javora-900 via-slate-900 to-javora-800 p-4 text-left shadow-md lg:hidden">
+                <div class="mt-5 w-full rounded-2xl bg-gradient-to-br from-javora-900 via-javora-600 to-javora-500 p-4 text-left shadow-md lg:hidden">
                     <div class="flex items-center justify-between mb-2.5">
                         <div class="flex items-center gap-1.5">
-                            <span class="h-2 w-2 rounded-full bg-rose-400"></span>
+                            <span class="h-2 w-2 rounded-full bg-javora-accent-500"></span>
                             <span class="h-2 w-2 rounded-full bg-amber-400"></span>
-                            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                            <span class="h-2 w-2 rounded-full bg-slate-400"></span>
                         </div>
-                        <span class="font-mono text-[10px] text-javora-200/80">JavoraQuiz.java</span>
+                        <span class="font-mono text-[10px] text-slate-300">JavoraQuiz.java</span>
                     </div>
                     <pre class="font-mono text-[11px] leading-relaxed text-slate-200 overflow-x-auto"><code><span class="text-sky-400">public class</span> <span class="text-amber-300">Javora</span> {
-  <span class="text-sky-400">public static void</span> <span class="text-emerald-300">main</span>(String[] args) {
-    System.out.<span class="text-emerald-300">println</span>(<span class="text-amber-200">"Siap latihan OOP!"</span>);
+  <span class="text-sky-400">public static void</span> <span class="text-javora-accent-400">main</span>(String[] args) {
+    System.out.<span class="text-javora-accent-400">println</span>(<span class="text-amber-200">"Siap latihan OOP!"</span>);
   }
 }</code></pre>
                 </div>
 
-                <h2 class="mt-6 text-2xl font-extrabold tracking-tight text-slate-900">
+                <h2 class="mt-6 text-2xl font-extrabold tracking-tight text-javora-600">
                     Selamat Datang Kembali
                 </h2>
                 <p class="mt-1.5 text-sm text-slate-500">
@@ -205,7 +208,7 @@
                             name="remember"
                             type="checkbox"
                             {{ old('remember') ? 'checked' : '' }}
-                            class="h-4 w-4 rounded border-slate-300 text-javora-600 focus:ring-javora-600/30"
+                            class="h-4 w-4 rounded border-slate-300 text-javora-accent-500 accent-javora-accent-500 focus:ring-javora-accent-500/30"
                         >
                         <span>Ingat saya</span>
                     </label>
@@ -213,14 +216,14 @@
                     <button
                         type="button"
                         id="forgot-password-btn"
-                        class="text-xs font-semibold text-javora-600 hover:text-javora-700 hover:underline focus:outline-none"
+                        class="text-xs font-semibold text-javora-accent-500 hover:text-javora-accent-600 hover:underline focus:outline-none cursor-pointer"
                     >
                         Lupa Password?
                     </button>
                 </div>
 
                 {{-- Info kecil jika klik Lupa Password --}}
-                <div id="forgot-password-info" class="hidden rounded-xl bg-javora-50 border border-javora-200 px-3.5 py-2.5 text-xs text-javora-800">
+                <div id="forgot-password-info" class="hidden rounded-xl bg-javora-accent-50 border border-javora-accent-100 px-3.5 py-2.5 text-xs text-javora-600">
                     Hubungi admin/ketua kelompok SixLegends untuk reset password akun latihanmu.
                 </div>
 
@@ -228,7 +231,7 @@
                 <button
                     type="submit"
                     id="submit-btn"
-                    class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-javora-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-javora-600/25 transition hover:bg-javora-700 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-javora-600/40 disabled:opacity-70 cursor-pointer"
+                    class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-javora-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-javora-600/20 transition hover:bg-javora-500 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-javora-accent-500/40 disabled:opacity-70 cursor-pointer"
                 >
                     <span id="submit-label">Masuk</span>
                     <svg id="submit-spinner" class="hidden h-4 w-4 animate-spin text-white" viewBox="0 0 24 24" fill="none">
@@ -242,11 +245,11 @@
             <p class="mt-6 text-center text-xs text-slate-500">
                 Belum punya akun?
                 @if (Route::has('register'))
-                    <a href="{{ route('register') }}" class="font-bold text-javora-600 hover:text-javora-700 hover:underline">
+                    <a href="{{ route('register') }}" class="font-bold text-javora-accent-500 hover:text-javora-accent-600 hover:underline">
                         Daftar
                     </a>
                 @else
-                    <a href="#daftar" class="font-bold text-javora-600 hover:text-javora-700 hover:underline">
+                    <a href="#daftar" class="font-bold text-javora-accent-500 hover:text-javora-accent-600 hover:underline">
                         Daftar
                     </a>
                 @endif
