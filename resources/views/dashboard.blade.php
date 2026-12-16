@@ -5,14 +5,8 @@
 @section('content')
 <div class="min-h-screen flex items-center justify-center px-5 py-10">
     <div class="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl shadow-slate-200/70 ring-1 ring-slate-200/80 text-center">
-        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-javora-600 text-white shadow-md shadow-javora-600/20">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-                <line x1="6" x2="6" y1="2" y2="4" />
-                <line x1="10" x2="10" y1="2" y2="4" />
-                <line x1="14" x2="14" y1="2" y2="4" />
-            </svg>
+        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white ring-1 ring-slate-200/80 shadow-md shadow-slate-200/70">
+            <x-javora-logo class="h-9 w-9 text-[#131c2e]" />
         </span>
 
         <div class="mt-4">

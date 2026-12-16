@@ -10,14 +10,8 @@
         <div class="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl"></div>
 
         <div class="relative z-10 flex items-center gap-3">
-            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20 backdrop-blur">
-                <svg class="h-6 w-6 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-                    <line x1="6" x2="6" y1="2" y2="4" />
-                    <line x1="10" x2="10" y1="2" y2="4" />
-                    <line x1="14" x2="14" y1="2" y2="4" />
-                </svg>
+            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/95 ring-1 ring-white/20 shadow-md">
+                <x-javora-logo class="h-8 w-8 text-[#131c2e]" />
             </span>
             <div>
                 <p class="text-xl font-extrabold tracking-tight">Javora</p>
@@ -68,14 +62,8 @@
         <div class="mx-auto w-full max-w-md lg:rounded-3xl lg:bg-white lg:p-8 lg:shadow-xl lg:shadow-slate-200/70 lg:ring-1 lg:ring-slate-200/80">
             <div class="flex flex-col items-center text-center">
                 <div class="flex items-center gap-2">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-javora-600 text-white shadow-sm shadow-javora-600/25">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-                            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-                            <line x1="6" x2="6" y1="2" y2="4" />
-                            <line x1="10" x2="10" y1="2" y2="4" />
-                            <line x1="14" x2="14" y1="2" y2="4" />
-                        </svg>
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200/80 shadow-sm">
+                        <x-javora-logo class="h-7 w-7 text-[#131c2e]" />
                     </span>
                     <span class="text-xl font-extrabold tracking-tight text-javora-600">Javora</span>
                 </div>

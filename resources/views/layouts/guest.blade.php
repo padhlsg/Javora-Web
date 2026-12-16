@@ -21,14 +21,8 @@
         class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white transition-opacity duration-300"
         aria-hidden="true">
         <div class="flex items-center gap-2.5">
-            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-javora-600 text-white shadow-md shadow-javora-600/20">
-                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-                    <line x1="6" x2="6" y1="2" y2="4" />
-                    <line x1="10" x2="10" y1="2" y2="4" />
-                    <line x1="14" x2="14" y1="2" y2="4" />
-                </svg>
+            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white ring-1 ring-slate-200/80 shadow-md shadow-slate-200/70">
+                <x-javora-logo class="h-8 w-8 text-[#131c2e]" />
             </span>
             <span class="text-2xl font-extrabold tracking-tight text-javora-600">Javora</span>
         </div>
