@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable([
+    'user_id',
+    'quiz_id',
+    'status',
+    'lives_remaining',
+    'xp_earned',
+    'score',
+    'total_points',
+    'percentage',
+    'is_passed',
+    'started_at',
+    'completed_at',
+])]
+class QuizAttempt extends Model
+{
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_COMPLETED = 'completed';
+
+    public const STATUS_FAILED = 'failed';
+
+    protected function casts(): array
+    {
+        return [
+            'lives_remaining' => 'integer',
+            'xp_earned' => 'integer',
+            'score' => 'integer',
+            'total_points' => 'integer',
+            'percentage' => 'decimal:2',
+            'is_passed' => 'boolean',
+            'started_at' => 'datetime',
+            'completed_at' => 'datetime',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function quiz(): BelongsTo
+    {
+        return $this->belongsTo(Quiz::class);
+    }
+
+    public function answers(): HasMany
+    {
+        return $this->hasMany(QuizAnswer::class);
+    }
+}

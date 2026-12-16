@@ -4,6 +4,22 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-javora-50: #eff8fb;
+    --color-javora-100: #d7eef4;
+    --color-javora-200: #b3dfe9;
+    --color-javora-500: #117a99;
+    --color-javora-600: #0b5d75;
+    --color-javora-700: #08495c;
+    --color-javora-800: #073b4b;
+    --color-javora-900: #052c38;
+}
+
+@layer base {
+    body {
+        @apply bg-slate-50 text-slate-800 antialiased selection:bg-javora-100 selection:text-javora-900;
+    }
 }
