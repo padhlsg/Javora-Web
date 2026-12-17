@@ -79,25 +79,9 @@
 
         {{-- Kartu Pertanyaan --}}
         <div class="rounded-3xl bg-white p-5 sm:p-7 shadow-sm ring-1 ring-slate-200/80">
-            <div class="flex items-start justify-between gap-3">
-                <h1 class="text-base sm:text-lg font-extrabold text-javora-600 leading-relaxed flex-1">
-                    {{ $question->question_text }}
-                </h1>
-
-                <button
-                    type="button"
-                    id="bookmark-toggle-btn"
-                    data-url="{{ route('questions.bookmark', $question) }}"
-                    data-bookmarked="{{ $isBookmarked ? '1' : '0' }}"
-                    class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer {{ $isBookmarked ? 'border-amber-300 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}"
-                    title="Simpan soal ke Bookmark"
-                >
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="{{ $isBookmarked ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-                    </svg>
-                    <span>{{ $isBookmarked ? 'Tersimpan' : 'Bookmark' }}</span>
-                </button>
-            </div>
+            <h1 class="text-base sm:text-lg font-extrabold text-javora-600 leading-relaxed">
+                {{ $question->question_text }}
+            </h1>
 
             @if ($question->code_snippet)
                 <div class="mt-4 rounded-2xl bg-javora-900 ring-1 ring-javora-700 overflow-hidden shadow-inner">
@@ -186,35 +170,7 @@
         const feedbackTitle = document.getElementById('feedback-title');
         const feedbackExplanation = document.getElementById('feedback-explanation');
         const userXpEl = document.getElementById('user-xp-value');
-        const bookmarkBtn = document.getElementById('bookmark-toggle-btn');
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
-        if (bookmarkBtn) {
-            bookmarkBtn.addEventListener('click', async () => {
-                try {
-                    const res = await fetch(bookmarkBtn.dataset.url, {
-                        method: 'POST',
-                        headers: {
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': csrfToken,
-                        },
-                    });
-                    const data = await res.json();
-                    const saved = Boolean(data.bookmarked);
-                    bookmarkBtn.dataset.bookmarked = saved ? '1' : '0';
-                    bookmarkBtn.classList.toggle('border-amber-300', saved);
-                    bookmarkBtn.classList.toggle('bg-amber-50', saved);
-                    bookmarkBtn.classList.toggle('text-amber-700', saved);
-                    bookmarkBtn.classList.toggle('border-slate-200', !saved);
-                    bookmarkBtn.classList.toggle('bg-white', !saved);
-                    bookmarkBtn.classList.toggle('text-slate-600', !saved);
-                    bookmarkBtn.querySelector('svg').setAttribute('fill', saved ? 'currentColor' : 'none');
-                    bookmarkBtn.querySelector('span').textContent = saved ? 'Tersimpan' : 'Bookmark';
-                } catch (err) {
-                    // ignore transient network errors
-                }
-            });
-        }
 
         let selectedOptionId = null;
         let locked = false;

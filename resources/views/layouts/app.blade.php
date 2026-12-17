@@ -64,12 +64,14 @@
                         <span>Peringkat</span>
                     </a>
 
-                    <a href="{{ route('bookmarks.index') }}"
-                        class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('bookmarks.*') ? 'bg-javora-600 text-white shadow-sm shadow-javora-600/20' : 'text-slate-600 hover:bg-javora-50 hover:text-javora-600' }}">
+                    <a href="{{ route('history.index') }}"
+                        class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('history.*') ? 'bg-javora-600 text-white shadow-sm shadow-javora-600/20' : 'text-slate-600 hover:bg-javora-50 hover:text-javora-600' }}">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                            <path d="M12 7v5l4 2" />
                         </svg>
-                        <span>Bookmark</span>
+                        <span>Riwayat</span>
                     </a>
 
                     <a href="{{ route('profile') }}"
@@ -188,12 +190,14 @@
                         <span>Peringkat</span>
                     </a>
 
-                    <a href="{{ route('bookmarks.index') }}"
-                        class="flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition {{ request()->routeIs('bookmarks.*') ? 'bg-javora-600 text-white' : 'text-slate-500 hover:text-javora-600' }}">
+                    <a href="{{ route('history.index') }}"
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition {{ request()->routeIs('history.*') ? 'bg-javora-600 text-white' : 'text-slate-500 hover:text-javora-600' }}">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                            <path d="M12 7v5l4 2" />
                         </svg>
-                        <span>Bookmark</span>
+                        <span>Riwayat</span>
                     </a>
 
                     <a href="{{ route('profile') }}"

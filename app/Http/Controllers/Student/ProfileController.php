@@ -41,7 +41,6 @@ class ProfileController extends Controller
 
         return view('student.profile', [
             'user' => $user,
-            'attempts' => $attempts,
             'finishedCount' => $finishedAttempts->count(),
             'passedCount' => $passedCount,
             'averageScore' => $averageScore,

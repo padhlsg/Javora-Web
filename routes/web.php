@@ -4,8 +4,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\Student\BookmarkController;
 use App\Http\Controllers\Student\DashboardController;
+use App\Http\Controllers\Student\HistoryController;
 use App\Http\Controllers\Student\LeaderboardController;
 use App\Http\Controllers\Student\ProfileController;
 use App\Http\Controllers\Student\QuizController;
@@ -44,8 +44,7 @@ Route::middleware('auth')->group(function () {
     // Aktor Student
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard');
-    Route::get('/bookmarks', [BookmarkController::class, 'index'])->name('bookmarks.index');
-    Route::post('/questions/{question}/bookmark', [BookmarkController::class, 'toggle'])->name('questions.bookmark');
+    Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
 
     Route::post('/quizzes/{quiz:slug}/start', [QuizController::class, 'start'])->name('quizzes.start');

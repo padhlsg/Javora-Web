@@ -167,6 +167,11 @@ test('leaderboard and profile pages render properly for student', function () {
         ->get(route('profile'))
         ->assertOk()
         ->assertSee('Budi Santoso')
+        ->assertSee('Lencana Pencapaian');
+
+    $this->actingAs($budi)
+        ->get(route('history.index'))
+        ->assertOk()
         ->assertSee('Riwayat Pengerjaan Kuis')
         ->assertSee('Java Dasar: Tipe Data, Variabel & Operator');
 });
@@ -207,37 +212,4 @@ test('student earns perfect score bonus xp, daily streak, and badges', function 
         ->and($siti->longest_streak)->toBe(3)
         ->and($siti->badges()->pluck('badge_key')->all())
         ->toContain('first_quiz', 'quiz_passed', 'perfect_score', 'streak_3');
-});
-
-test('student can bookmark questions and unlock bookmark collector badge', function () {
-    $this->seed(DatabaseSeeder::class);
-    $siti = User::query()->where('email', 'siti@javora.test')->firstOrFail();
-    $quiz = Quiz::query()
-        ->where('slug', 'java-dasar-tipe-data-operator')
-        ->with('questions')
-        ->firstOrFail();
-
-    $questions = $quiz->questions->take(3);
-
-    foreach ($questions as $question) {
-        $this->actingAs($siti)
-            ->postJson(route('questions.bookmark', $question))
-            ->assertOk()
-            ->assertJsonPath('bookmarked', true);
-    }
-
-    expect($siti->bookmarkedQuestions()->count())->toBe(3)
-        ->and($siti->badges()->pluck('badge_key')->all())->toContain('bookmark_collector');
-
-    $this->actingAs($siti)
-        ->get(route('bookmarks.index'))
-        ->assertOk()
-        ->assertSee($questions->first()->question_text);
-
-    // Toggle unbookmark
-    $this->actingAs($siti)
-        ->postJson(route('questions.bookmark', $questions->first()))
-        ->assertOk()
-        ->assertJsonPath('bookmarked', false)
-        ->assertJsonPath('bookmarks_count', 2);
 });

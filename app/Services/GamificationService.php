@@ -49,11 +49,6 @@ class GamificationService
             'description' => 'Kumpulkan minimal 500 XP.',
             'icon' => 'bolt',
         ],
-        'bookmark_collector' => [
-            'title' => 'Catatan Penting',
-            'description' => 'Simpan minimal 3 soal ke bookmark.',
-            'icon' => 'bookmark',
-        ],
     ];
 
     /**
@@ -117,7 +112,6 @@ class GamificationService
             'streak_3' => $user->longest_streak >= 3,
             'streak_7' => $user->longest_streak >= 7,
             'xp_500' => $user->xp >= 500,
-            'bookmark_collector' => $user->bookmarkedQuestions()->count() >= 3,
         ];
 
         $existingKeys = $user->badges()->pluck('badge_key')->all();

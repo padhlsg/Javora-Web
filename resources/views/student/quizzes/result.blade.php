@@ -86,29 +86,19 @@
                     <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">
                         Soal {{ $index + 1 }} • {{ $question->points }} Poin
                     </span>
-                    <div class="flex items-center gap-2">
-                        @php $isSaved = in_array($question->id, $bookmarkedIds ?? [], true); @endphp
-                        <form method="POST" action="{{ route('questions.bookmark', $question) }}">
-                            @csrf
-                            <button type="submit"
-                                class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition cursor-pointer {{ $isSaved ? 'border-amber-300 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50' }}">
-                                {{ $isSaved ? '🔖 Tersimpan' : '🔖 Bookmark' }}
-                            </button>
-                        </form>
-                        @if (! $answer)
-                            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
-                                Tidak Terjawab
-                            </span>
-                        @elseif ($isCorrect)
-                            <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
-                                Benar (+10 XP)
-                            </span>
-                        @else
-                            <span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 ring-1 ring-rose-200">
-                                Salah
-                            </span>
-                        @endif
-                    </div>
+                    @if (! $answer)
+                        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+                            Tidak Terjawab
+                        </span>
+                    @elseif ($isCorrect)
+                        <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                            Benar (+10 XP)
+                        </span>
+                    @else
+                        <span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 ring-1 ring-rose-200">
+                            Salah
+                        </span>
+                    @endif
                 </div>
 
                 <h3 class="mt-2.5 text-sm sm:text-base font-bold text-javora-600">
