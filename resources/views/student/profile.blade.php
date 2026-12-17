@@ -37,7 +37,7 @@
             </div>
         </div>
 
-        <div class="mt-4 grid grid-cols-3 gap-3">
+        <div class="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div class="rounded-2xl bg-slate-50 p-3.5 text-center ring-1 ring-slate-200/70">
                 <p class="text-[11px] font-semibold text-slate-500">Total Selesai</p>
                 <p class="mt-1 text-xl font-extrabold text-javora-600">{{ $finishedCount }}</p>
@@ -50,6 +50,55 @@
                 <p class="text-[11px] font-semibold text-slate-500">Rata-rata Skor</p>
                 <p class="mt-1 text-xl font-extrabold text-javora-accent-600">{{ $averageScore }}%</p>
             </div>
+            <div class="rounded-2xl bg-amber-50/70 p-3.5 text-center ring-1 ring-amber-200/70">
+                <p class="text-[11px] font-semibold text-amber-700">Streak Harian</p>
+                <p class="mt-1 text-xl font-extrabold text-amber-600">🔥 {{ $user->current_streak }}</p>
+                <p class="text-[10px] text-amber-600/80">Terbaik: {{ $user->longest_streak }} hari</p>
+            </div>
+            <a href="{{ route('bookmarks.index') }}" class="col-span-2 sm:col-span-1 rounded-2xl bg-javora-50 p-3.5 text-center ring-1 ring-javora-100 transition hover:bg-javora-100/70">
+                <p class="text-[11px] font-semibold text-javora-600">Bookmark</p>
+                <p class="mt-1 text-xl font-extrabold text-javora-600">{{ $bookmarksCount }}</p>
+                <p class="text-[10px] text-javora-500">Lihat soal &rarr;</p>
+            </a>
+        </div>
+    </section>
+
+    {{-- Lencana & Pencapaian --}}
+    <section class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm ring-1 ring-slate-200/80">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 class="text-base font-extrabold text-javora-600">Lencana Pencapaian</h2>
+                <p class="text-xs text-slate-500">Kumpulkan badge dari aktivitas belajar dan kuis OOP Java</p>
+            </div>
+            <span class="text-xs font-bold text-javora-accent-600">
+                {{ collect($badges)->where('unlocked', true)->count() }} / {{ count($badges) }} Terbuka
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            @foreach ($badges as $badge)
+                <div class="flex items-start gap-3 rounded-2xl p-3.5 ring-1 transition {{ $badge['unlocked'] ? 'bg-javora-50/80 ring-javora-200' : 'bg-slate-50/70 ring-slate-200/70 opacity-60' }}">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-base font-bold {{ $badge['unlocked'] ? 'bg-javora-accent-500 text-white shadow-sm' : 'bg-slate-200 text-slate-500' }}">
+                        @switch($badge['icon'])
+                            @case('flag') 🚩 @break
+                            @case('check') ✓ @break
+                            @case('star') ★ @break
+                            @case('flame') 🔥 @break
+                            @case('trophy') 🏆 @break
+                            @case('bolt') ⚡ @break
+                            @default 🔖
+                        @endswitch
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-xs sm:text-sm font-extrabold text-javora-600 truncate">
+                            {{ $badge['title'] }}
+                        </h3>
+                        <p class="mt-0.5 text-[11px] text-slate-500 leading-snug">
+                            {{ $badge['description'] }}
+                        </p>
+                    </div>
+                </div>
+            @endforeach
         </div>
     </section>
 

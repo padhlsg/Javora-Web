@@ -4,11 +4,16 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\QuizAttempt;
+use App\Services\GamificationService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+    public function __construct(private readonly GamificationService $gamification)
+    {
+    }
+
     public function show(Request $request): View
     {
         $user = $request->user();
@@ -31,6 +36,8 @@ class ProfileController extends Controller
 
         $xpInLevel = $user->xp % 500;
         $xpPercent = min(100, (int) round(($xpInLevel / 500) * 100));
+        $badges = $this->gamification->getBadgesForUser($user);
+        $bookmarksCount = $user->bookmarkedQuestions()->count();
 
         return view('student.profile', [
             'user' => $user,
@@ -40,6 +47,8 @@ class ProfileController extends Controller
             'averageScore' => $averageScore,
             'xpInLevel' => $xpInLevel,
             'xpPercent' => $xpPercent,
+            'badges' => $badges,
+            'bookmarksCount' => $bookmarksCount,
         ]);
     }
 }

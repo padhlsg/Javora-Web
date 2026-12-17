@@ -78,9 +78,11 @@ test('student can complete quiz with instant feedback, XP, level, and review res
         ->and((float) $attempt->percentage)->toBe(80.0)
         ->and($attempt->is_passed)->toBeTrue()
         ->and($attempt->lives_remaining)->toBe(2)
-        ->and($attempt->xp_earned)->toBe(40)
-        ->and($siti->xp)->toBe(40)
-        ->and($siti->level)->toBe(1);
+        ->and($attempt->bonus_xp)->toBe(25)
+        ->and($attempt->xp_earned)->toBe(65)
+        ->and($siti->xp)->toBe(65)
+        ->and($siti->level)->toBe(1)
+        ->and($siti->current_streak)->toBe(1);
 
     // Halaman hasil & pembahasan tampil
     $this->actingAs($siti)
@@ -167,4 +169,75 @@ test('leaderboard and profile pages render properly for student', function () {
         ->assertSee('Budi Santoso')
         ->assertSee('Riwayat Pengerjaan Kuis')
         ->assertSee('Java Dasar: Tipe Data, Variabel & Operator');
+});
+
+test('student earns perfect score bonus xp, daily streak, and badges', function () {
+    $this->seed(DatabaseSeeder::class);
+    $siti = User::query()->where('email', 'siti@javora.test')->firstOrFail();
+    $siti->update([
+        'current_streak' => 2,
+        'longest_streak' => 2,
+        'last_activity_date' => now()->subDay()->toDateString(),
+    ]);
+
+    $quiz = Quiz::query()
+        ->where('slug', 'oop-java-class-inheritance-polymorphism')
+        ->with('questions.options')
+        ->firstOrFail();
+
+    $this->actingAs($siti)->post(route('quizzes.start', $quiz));
+    $attempt = QuizAttempt::query()->where('user_id', $siti->id)->firstOrFail();
+
+    foreach ($quiz->questions as $question) {
+        $correct = $question->options->firstWhere('is_correct', true);
+        $this->actingAs($siti)->postJson(route('attempts.answer', $attempt), [
+            'question_id' => $question->id,
+            'option_id' => $correct->id,
+        ])->assertOk();
+    }
+
+    $attempt->refresh();
+    $siti->refresh();
+
+    expect($attempt->percentage)->toBe('100.00')
+        ->and($attempt->bonus_xp)->toBe(50)
+        ->and($attempt->xp_earned)->toBe(100)
+        ->and($siti->xp)->toBe(100)
+        ->and($siti->current_streak)->toBe(3)
+        ->and($siti->longest_streak)->toBe(3)
+        ->and($siti->badges()->pluck('badge_key')->all())
+        ->toContain('first_quiz', 'quiz_passed', 'perfect_score', 'streak_3');
+});
+
+test('student can bookmark questions and unlock bookmark collector badge', function () {
+    $this->seed(DatabaseSeeder::class);
+    $siti = User::query()->where('email', 'siti@javora.test')->firstOrFail();
+    $quiz = Quiz::query()
+        ->where('slug', 'java-dasar-tipe-data-operator')
+        ->with('questions')
+        ->firstOrFail();
+
+    $questions = $quiz->questions->take(3);
+
+    foreach ($questions as $question) {
+        $this->actingAs($siti)
+            ->postJson(route('questions.bookmark', $question))
+            ->assertOk()
+            ->assertJsonPath('bookmarked', true);
+    }
+
+    expect($siti->bookmarkedQuestions()->count())->toBe(3)
+        ->and($siti->badges()->pluck('badge_key')->all())->toContain('bookmark_collector');
+
+    $this->actingAs($siti)
+        ->get(route('bookmarks.index'))
+        ->assertOk()
+        ->assertSee($questions->first()->question_text);
+
+    // Toggle unbookmark
+    $this->actingAs($siti)
+        ->postJson(route('questions.bookmark', $questions->first()))
+        ->assertOk()
+        ->assertJsonPath('bookmarked', false)
+        ->assertJsonPath('bookmarks_count', 2);
 });

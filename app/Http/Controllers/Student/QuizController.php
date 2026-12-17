@@ -8,6 +8,7 @@ use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizAnswer;
 use App\Models\QuizAttempt;
+use App\Services\GamificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,10 @@ use Illuminate\View\View;
 
 class QuizController extends Controller
 {
+    public function __construct(private readonly GamificationService $gamification)
+    {
+    }
+
     public function start(Request $request, Quiz $quiz): RedirectResponse
     {
         abort_unless($quiz->is_published, 404);
@@ -93,6 +98,10 @@ class QuizController extends Controller
         $currentNumber = count($answeredIds) + 1;
         $totalQuestions = $questions->count();
         $shuffledOptions = $currentQuestion->options->shuffle()->values();
+        $isBookmarked = $request->user()
+            ->bookmarkedQuestions()
+            ->where('questions.id', $currentQuestion->id)
+            ->exists();
 
         return view('student.quizzes.play', [
             'attempt' => $attempt,
@@ -102,6 +111,7 @@ class QuizController extends Controller
             'currentNumber' => $currentNumber,
             'totalQuestions' => $totalQuestions,
             'remainingSeconds' => $remainingSeconds,
+            'isBookmarked' => $isBookmarked,
         ]);
     }
 
@@ -152,13 +162,12 @@ class QuizController extends Controller
                 if ($isCorrect) {
                     $attempt->score += (int) $question->points;
                     $attempt->xp_earned += 10;
-
-                    $user->xp += 10;
-                    $user->level = intdiv($user->xp, 500) + 1;
-                    $user->save();
+                    $user->awardXp(10);
                 } else {
                     $attempt->lives_remaining = max(0, $attempt->lives_remaining - 1);
                 }
+
+                $this->gamification->recordDailyStreak($user);
             } else {
                 $isCorrect = (bool) $existing->is_correct;
             }
@@ -235,17 +244,25 @@ class QuizController extends Controller
 
         $attempt->load(['quiz.questions.options', 'answers.option', 'user']);
         $answersByQuestion = $attempt->answers->keyBy('question_id');
+        $bookmarkedIds = $user->bookmarkedQuestions()
+            ->pluck('questions.id')
+            ->all();
 
         return view('student.quizzes.result', [
             'attempt' => $attempt,
             'quiz' => $attempt->quiz,
             'questions' => $attempt->quiz->questions,
             'answersByQuestion' => $answersByQuestion,
+            'bookmarkedIds' => $bookmarkedIds,
         ]);
     }
 
     private function finalizeAttempt(QuizAttempt $attempt): void
     {
+        if ($attempt->status !== QuizAttempt::STATUS_DRAFT) {
+            return;
+        }
+
         $quiz = $attempt->quiz()->first();
         $totalPoints = max(1, (int) ($attempt->total_points ?: $quiz->questions()->sum('points')));
         $percentage = round(($attempt->score / $totalPoints) * 100, 2);
@@ -258,6 +275,17 @@ class QuizController extends Controller
             ? QuizAttempt::STATUS_FAILED
             : QuizAttempt::STATUS_COMPLETED;
         $attempt->completed_at = now();
+
+        $bonusXp = $this->gamification->calculateCompletionBonusXp($attempt);
+        $attempt->bonus_xp = $bonusXp;
+        $attempt->xp_earned += $bonusXp;
         $attempt->save();
+
+        $user = $attempt->user()->first();
+        if ($user) {
+            $user->awardXp($bonusXp);
+            $this->gamification->recordDailyStreak($user);
+            $this->gamification->evaluateBadges($user);
+        }
     }
 }

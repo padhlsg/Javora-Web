@@ -9,10 +9,15 @@
         <div class="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-javora-accent-500/20 blur-3xl"></div>
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <div>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-javora-accent-100 ring-1 ring-white/15">
-                    <span class="h-1.5 w-1.5 rounded-full bg-javora-accent-400"></span>
-                    Level {{ $user->level }} • {{ $user->xp }} XP
-                </span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-javora-accent-100 ring-1 ring-white/15">
+                        <span class="h-1.5 w-1.5 rounded-full bg-javora-accent-400"></span>
+                        Level {{ $user->level }} • {{ $user->xp }} XP
+                    </span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-400/30">
+                        🔥 {{ $user->current_streak }} Hari Streak
+                    </span>
+                </div>
                 <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight">
                     Halo, {{ $user->name }}!
                 </h1>

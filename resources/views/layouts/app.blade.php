@@ -64,6 +64,14 @@
                         <span>Peringkat</span>
                     </a>
 
+                    <a href="{{ route('bookmarks.index') }}"
+                        class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('bookmarks.*') ? 'bg-javora-600 text-white shadow-sm shadow-javora-600/20' : 'text-slate-600 hover:bg-javora-50 hover:text-javora-600' }}">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                        </svg>
+                        <span>Bookmark</span>
+                    </a>
+
                     <a href="{{ route('profile') }}"
                         class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('profile') ? 'bg-javora-600 text-white shadow-sm shadow-javora-600/20' : 'text-slate-600 hover:bg-javora-50 hover:text-javora-600' }}">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -155,7 +163,7 @@
 
             {{-- Bottom Navigation Mobile --}}
             <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200/80 px-4 py-2 lg:hidden" aria-label="Navigasi bawah">
-                <div class="mx-auto max-w-md grid grid-cols-3 gap-2">
+                <div class="mx-auto max-w-md grid grid-cols-4 gap-1.5">
                     <a href="{{ route('dashboard') }}"
                         class="flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition {{ request()->routeIs('dashboard') ? 'bg-javora-600 text-white' : 'text-slate-500 hover:text-javora-600' }}">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -178,6 +186,14 @@
                             <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
                         </svg>
                         <span>Peringkat</span>
+                    </a>
+
+                    <a href="{{ route('bookmarks.index') }}"
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition {{ request()->routeIs('bookmarks.*') ? 'bg-javora-600 text-white' : 'text-slate-500 hover:text-javora-600' }}">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                        </svg>
+                        <span>Bookmark</span>
                     </a>
 
                     <a href="{{ route('profile') }}"

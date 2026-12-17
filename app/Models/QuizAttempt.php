@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'status',
     'lives_remaining',
     'xp_earned',
+    'bonus_xp',
     'score',
     'total_points',
     'percentage',
@@ -33,6 +34,7 @@ class QuizAttempt extends Model
         return [
             'lives_remaining' => 'integer',
             'xp_earned' => 'integer',
+            'bonus_xp' => 'integer',
             'score' => 'integer',
             'total_points' => 'integer',
             'percentage' => 'decimal:2',
