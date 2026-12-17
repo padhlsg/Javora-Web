@@ -16,7 +16,7 @@
         </div>
 
         <h1 class="mt-3 text-2xl font-extrabold text-javora-600">
-            Halo, {{ auth()->user()->name }}!
+            Halo, {{ auth()->user()->name }}!a 
         </h1>
         <p class="mt-1.5 text-sm text-slate-500">
             @if (auth()->user()->isAdmin())
