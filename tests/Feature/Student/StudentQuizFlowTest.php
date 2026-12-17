@@ -1,0 +1,170 @@
+<?php
+
+use App\Models\Quiz;
+use App\Models\QuizAttempt;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+test('student dashboard shows published quizzes and hides unpublished draft quizzes', function () {
+    $this->seed(DatabaseSeeder::class);
+    $siti = User::query()->where('email', 'siti@javora.test')->firstOrFail();
+
+    $this->actingAs($siti)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Java Dasar: Tipe Data, Variabel & Operator')
+        ->assertSee('OOP di Java: Class, Inheritance & Polymorphism')
+        ->assertDontSee('Java Collection & Stream API');
+});
+
+test('student cannot start an unpublished quiz', function () {
+    $this->seed(DatabaseSeeder::class);
+    $siti = User::query()->where('email', 'siti@javora.test')->firstOrFail();
+    $draftQuiz = Quiz::query()->where('is_published', false)->firstOrFail();
+
+    $this->actingAs($siti)
+        ->post(route('quizzes.start', $draftQuiz))
+        ->assertNotFound();
+});
+
+test('student can complete quiz with instant feedback, XP, level, and review result', function () {
+    $this->seed(DatabaseSeeder::class);
+    $siti = User::query()->where('email', 'siti@javora.test')->firstOrFail();
+    $quiz = Quiz::query()
+        ->where('slug', 'oop-java-class-inheritance-polymorphism')
+        ->with('questions.options')
+        ->firstOrFail();
+
+    // Mulai kuis
+    $startResponse = $this->actingAs($siti)->post(route('quizzes.start', $quiz));
+    $attempt = QuizAttempt::query()
+        ->where('user_id', $siti->id)
+        ->where('quiz_id', $quiz->id)
+        ->firstOrFail();
+
+    $startResponse->assertRedirect(route('attempts.play', $attempt));
+
+    // Buka halaman soal pertama
+    $this->actingAs($siti)
+        ->get(route('attempts.play', $attempt))
+        ->assertOk()
+        ->assertSee('Pertanyaan 1 / 5');
+
+    // Jawab 4 soal benar, 1 soal salah
+    foreach ($quiz->questions as $idx => $question) {
+        $chosen = $idx === 4
+            ? $question->options->firstWhere('is_correct', false)
+            : $question->options->firstWhere('is_correct', true);
+
+        $response = $this->actingAs($siti)
+            ->postJson(route('attempts.answer', $attempt), [
+                'question_id' => $question->id,
+                'option_id' => $chosen->id,
+            ]);
+
+        $response->assertOk()
+            ->assertJsonPath('is_correct', $idx !== 4);
+    }
+
+    $attempt->refresh();
+    $siti->refresh();
+
+    expect($attempt->status)->toBe(QuizAttempt::STATUS_COMPLETED)
+        ->and($attempt->score)->toBe(80)
+        ->and($attempt->total_points)->toBe(100)
+        ->and((float) $attempt->percentage)->toBe(80.0)
+        ->and($attempt->is_passed)->toBeTrue()
+        ->and($attempt->lives_remaining)->toBe(2)
+        ->and($attempt->xp_earned)->toBe(40)
+        ->and($siti->xp)->toBe(40)
+        ->and($siti->level)->toBe(1);
+
+    // Halaman hasil & pembahasan tampil
+    $this->actingAs($siti)
+        ->get(route('attempts.result', $attempt))
+        ->assertOk()
+        ->assertSee('Lulus Kuis')
+        ->assertSee('Pembahasan Soal');
+});
+
+test('student can save draft and resume from dashboard', function () {
+    $this->seed(DatabaseSeeder::class);
+    $siti = User::query()->where('email', 'siti@javora.test')->firstOrFail();
+    $quiz = Quiz::query()->where('slug', 'java-dasar-tipe-data-operator')->with('questions.options')->firstOrFail();
+
+    $this->actingAs($siti)->post(route('quizzes.start', $quiz));
+    $attempt = QuizAttempt::query()->where('user_id', $siti->id)->firstOrFail();
+
+    // Jawab 1 soal lalu simpan draft & keluar
+    $firstQ = $quiz->questions->first();
+    $correctOpt = $firstQ->options->firstWhere('is_correct', true);
+
+    $this->actingAs($siti)->postJson(route('attempts.answer', $attempt), [
+        'question_id' => $firstQ->id,
+        'option_id' => $correctOpt->id,
+    ])->assertOk();
+
+    $this->actingAs($siti)
+        ->post(route('attempts.save-draft', $attempt))
+        ->assertRedirect(route('dashboard'));
+
+    $this->actingAs($siti)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Lanjutkan Belajar (Draft)');
+
+    // Lanjut kuis langsung ke pertanyaan 2
+    $this->actingAs($siti)
+        ->get(route('attempts.play', $attempt))
+        ->assertOk()
+        ->assertSee('Pertanyaan 2 / 5');
+});
+
+test('quiz ends when all 3 coffee lives run out', function () {
+    $this->seed(DatabaseSeeder::class);
+    $siti = User::query()->where('email', 'siti@javora.test')->firstOrFail();
+    $quiz = Quiz::query()->where('slug', 'java-dasar-tipe-data-operator')->with('questions.options')->firstOrFail();
+
+    $this->actingAs($siti)->post(route('quizzes.start', $quiz));
+    $attempt = QuizAttempt::query()->where('user_id', $siti->id)->firstOrFail();
+
+    foreach ($quiz->questions->take(3) as $idx => $question) {
+        $wrongOpt = $question->options->firstWhere('is_correct', false);
+
+        $res = $this->actingAs($siti)->postJson(route('attempts.answer', $attempt), [
+            'question_id' => $question->id,
+            'option_id' => $wrongOpt->id,
+        ])->assertOk();
+
+        if ($idx === 2) {
+            $res->assertJsonPath('finished', true)
+                ->assertJsonPath('lives_remaining', 0);
+        }
+    }
+
+    $attempt->refresh();
+    expect($attempt->status)->toBe(QuizAttempt::STATUS_FAILED)
+        ->and($attempt->lives_remaining)->toBe(0);
+});
+
+test('leaderboard and profile pages render properly for student', function () {
+    $this->seed(DatabaseSeeder::class);
+    $budi = User::query()->where('email', 'budi@javora.test')->firstOrFail();
+
+    $this->actingAs($budi)
+        ->get(route('leaderboard'))
+        ->assertOk()
+        ->assertSee('Papan Peringkat')
+        ->assertSee('Budi Santoso')
+        ->assertSee('Siti Aminah');
+
+    $this->actingAs($budi)
+        ->get(route('profile'))
+        ->assertOk()
+        ->assertSee('Budi Santoso')
+        ->assertSee('Riwayat Pengerjaan Kuis')
+        ->assertSee('Java Dasar: Tipe Data, Variabel & Operator');
+});

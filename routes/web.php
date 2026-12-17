@@ -1,7 +1,13 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Student\DashboardController;
+use App\Http\Controllers\Student\LeaderboardController;
+use App\Http\Controllers\Student\ProfileController;
+use App\Http\Controllers\Student\QuizController;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
@@ -25,13 +31,28 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/register', [RegisterController::class, 'create'])->name('register');
     Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
+
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    // Aktor Student
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard');
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
 
+    Route::post('/quizzes/{quiz:slug}/start', [QuizController::class, 'start'])->name('quizzes.start');
+    Route::get('/attempts/{attempt}', [QuizController::class, 'play'])->name('attempts.play');
+    Route::post('/attempts/{attempt}/answer', [QuizController::class, 'answer'])->name('attempts.answer');
+    Route::post('/attempts/{attempt}/save-draft', [QuizController::class, 'saveDraft'])->name('attempts.save-draft');
+    Route::post('/attempts/{attempt}/finish', [QuizController::class, 'finish'])->name('attempts.finish');
+    Route::get('/attempts/{attempt}/result', [QuizController::class, 'result'])->name('attempts.result');
+
+    // Aktor Admin
     Route::middleware('role:admin')
         ->prefix('admin')
         ->name('admin.')

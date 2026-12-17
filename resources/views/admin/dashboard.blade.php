@@ -23,15 +23,13 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button
-                    type="submit"
-                    class="rounded-xl bg-javora-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-javora-600/20 transition hover:bg-javora-500 focus:outline-none focus:ring-2 focus:ring-javora-accent-500/40 cursor-pointer"
-                >
-                    Keluar (Logout)
-                </button>
-            </form>
+            <button
+                type="button"
+                data-logout-trigger
+                class="rounded-xl bg-javora-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm shadow-javora-600/20 transition hover:bg-javora-500 focus:outline-none focus:ring-2 focus:ring-javora-accent-500/40 cursor-pointer"
+            >
+                Keluar (Logout)
+            </button>
         </div>
 
         <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -58,4 +56,5 @@
         </p>
     </div>
 </div>
+<x-logout-modal />
 @endsection

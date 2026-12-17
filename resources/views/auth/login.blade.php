@@ -213,18 +213,12 @@
                         <span>Ingat saya</span>
                     </label>
 
-                    <button
-                        type="button"
-                        id="forgot-password-btn"
-                        class="text-xs font-semibold text-javora-accent-500 hover:text-javora-accent-600 hover:underline focus:outline-none cursor-pointer"
+                    <a
+                        href="{{ route('password.request') }}"
+                        class="text-xs font-semibold text-javora-accent-500 hover:text-javora-accent-600 hover:underline focus:outline-none"
                     >
                         Lupa Password?
-                    </button>
-                </div>
-
-                {{-- Info kecil jika klik Lupa Password --}}
-                <div id="forgot-password-info" class="hidden rounded-xl bg-javora-accent-50 border border-javora-accent-100 px-3.5 py-2.5 text-xs text-javora-600">
-                    Hubungi admin/ketua kelompok SixLegends untuk reset password akun latihanmu.
+                    </a>
                 </div>
 
                 {{-- Tombol Masuk --}}

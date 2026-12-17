@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>@yield('title', 'Javora — Kuis Latihan OOP Java')</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+
+<body class="min-h-screen bg-slate-50 font-sans text-javora-600">
+    @php
+        $user = auth()->user();
+        $hideNav = trim($__env->yieldContent('hide_nav')) === 'true';
+        $xpInLevel = $user ? ($user->xp % 500) : 0;
+        $xpPercent = min(100, (int) round(($xpInLevel / 500) * 100));
+    @endphp
+
+    @if ($hideNav)
+        <main class="min-h-screen">
+            @yield('content')
+        </main>
+    @else
+        <div class="min-h-screen lg:flex">
+            {{-- Sidebar Desktop --}}
+            <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30">
+                <div class="flex h-16 items-center gap-2.5 px-6 border-b border-slate-100">
+                    <x-javora-logo class="h-8 w-8 text-javora-600 shrink-0" />
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-javora-600">Javora</span>
+                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 -mt-1">OOP Java Quiz</span>
+                    </div>
+                </div>
+
+                <nav class="flex-1 px-4 py-5 space-y-1.5" aria-label="Navigasi utama">
+                    <a href="{{ route('dashboard') }}"
+                        class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('dashboard') ? 'bg-javora-600 text-white shadow-sm shadow-javora-600/20' : 'text-slate-600 hover:bg-javora-50 hover:text-javora-600' }}">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="7" height="9" x="3" y="3" rx="1" />
+                            <rect width="7" height="5" x="14" y="3" rx="1" />
+                            <rect width="7" height="9" x="14" y="12" rx="1" />
+                            <rect width="7" height="5" x="3" y="16" rx="1" />
+                        </svg>
+                        <span>Beranda</span>
+                    </a>
+
+                    <a href="{{ route('leaderboard') }}"
+                        class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('leaderboard') ? 'bg-javora-600 text-white shadow-sm shadow-javora-600/20' : 'text-slate-600 hover:bg-javora-50 hover:text-javora-600' }}">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                            <path d="M4 22h16" />
+                            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                        </svg>
+                        <span>Peringkat</span>
+                    </a>
+
+                    <a href="{{ route('profile') }}"
+                        class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('profile') ? 'bg-javora-600 text-white shadow-sm shadow-javora-600/20' : 'text-slate-600 hover:bg-javora-50 hover:text-javora-600' }}">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        <span>Profil</span>
+                    </a>
+
+                    @if ($user && $user->isAdmin())
+                        <div class="pt-3 mt-3 border-t border-slate-100">
+                            <a href="{{ route('admin.dashboard') }}"
+                                class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 transition">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                                </svg>
+                                <span>Panel Admin</span>
+                            </a>
+                        </div>
+                    @endif
+                </nav>
+
+                {{-- Ringkasan Level & XP di Sidebar --}}
+                @if ($user)
+                    <div class="p-4 border-t border-slate-100 space-y-3">
+                        <div class="rounded-2xl bg-javora-50 p-3.5 ring-1 ring-javora-100">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                                <span class="text-javora-600">Level {{ $user->level }}</span>
+                                <span class="text-javora-accent-600">{{ $user->xp }} XP</span>
+                            </div>
+                            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-white">
+                                <div class="h-full rounded-full bg-javora-accent-500 transition-all" style="width: {{ $xpPercent }}%"></div>
+                            </div>
+                            <p class="mt-1.5 text-[11px] text-slate-500">
+                                {{ 500 - $xpInLevel }} XP lagi ke Level {{ $user->level + 1 }}
+                            </p>
+                        </div>
+
+                        <button type="button" data-logout-trigger
+                            class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 transition hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 cursor-pointer">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" x2="9" y1="12" y2="12" />
+                            </svg>
+                            <span>Keluar</span>
+                        </button>
+                    </div>
+                @endif
+            </aside>
+
+            {{-- Konten Utama --}}
+            <div class="flex-1 lg:pl-64 flex flex-col min-h-screen">
+                {{-- Header Mobile --}}
+                <header class="sticky top-0 z-20 flex h-16 items-center justify-between bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-6 lg:hidden">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
+                        <x-javora-logo class="h-7 w-7 text-javora-600" />
+                        <span class="text-lg font-extrabold tracking-tight text-javora-600">Javora</span>
+                    </a>
+
+                    @if ($user)
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1 rounded-full bg-javora-accent-50 px-3 py-1 text-xs font-bold text-javora-accent-600 ring-1 ring-javora-accent-100">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
+                                </svg>
+                                {{ $user->xp }} XP
+                            </span>
+                            <span class="inline-flex items-center rounded-full bg-javora-600 px-2.5 py-1 text-xs font-bold text-white">
+                                Lvl {{ $user->level }}
+                            </span>
+                        </div>
+                    @endif
+                </header>
+
+                <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8 pb-24 lg:pb-10 max-w-5xl w-full mx-auto">
+                    @if (session('status'))
+                        <div class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 flex items-center gap-2.5">
+                            <svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 6 9 17l-5-5" />
+                            </svg>
+                            <span>{{ session('status') }}</span>
+                        </div>
+                    @endif
+
+                    @yield('content')
+                </main>
+            </div>
+
+            {{-- Bottom Navigation Mobile --}}
+            <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200/80 px-4 py-2 lg:hidden" aria-label="Navigasi bawah">
+                <div class="mx-auto max-w-md grid grid-cols-3 gap-2">
+                    <a href="{{ route('dashboard') }}"
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition {{ request()->routeIs('dashboard') ? 'bg-javora-600 text-white' : 'text-slate-500 hover:text-javora-600' }}">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="7" height="9" x="3" y="3" rx="1" />
+                            <rect width="7" height="5" x="14" y="3" rx="1" />
+                            <rect width="7" height="9" x="14" y="12" rx="1" />
+                            <rect width="7" height="5" x="3" y="16" rx="1" />
+                        </svg>
+                        <span>Beranda</span>
+                    </a>
+
+                    <a href="{{ route('leaderboard') }}"
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition {{ request()->routeIs('leaderboard') ? 'bg-javora-600 text-white' : 'text-slate-500 hover:text-javora-600' }}">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                            <path d="M4 22h16" />
+                            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                        </svg>
+                        <span>Peringkat</span>
+                    </a>
+
+                    <a href="{{ route('profile') }}"
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition {{ request()->routeIs('profile') ? 'bg-javora-600 text-white' : 'text-slate-500 hover:text-javora-600' }}">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        <span>Profil</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+    @endif
+
+    @auth
+        <x-logout-modal />
+    @endauth
+
+    @stack('scripts')
+</body>
+
+</html>
