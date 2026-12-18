@@ -4,18 +4,28 @@
 
 @section('content')
 <div class="space-y-6">
-    {{-- Sapaan & Level Banner --}}
-    <section class="rounded-3xl bg-gradient-to-br from-javora-600 via-javora-700 to-javora-900 p-6 sm:p-7 text-white shadow-lg shadow-javora-600/15 relative overflow-hidden">
-        <div class="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-javora-accent-500/20 blur-3xl"></div>
+    {{-- Sapaan & Rank Banner (Winter Frost Theme) --}}
+    <section class="rounded-3xl bg-gradient-to-br from-[#081529] via-[#10294a] to-[#1b406e] p-6 sm:p-7 text-white shadow-lg shadow-sky-950/20 ring-1 ring-sky-300/20 relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full bg-sky-400/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 -left-12 h-52 w-52 rounded-full bg-cyan-300/15 blur-3xl"></div>
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-javora-accent-100 ring-1 ring-white/15">
-                        <span class="h-1.5 w-1.5 rounded-full bg-javora-accent-400"></span>
-                        Level {{ $user->level }} • {{ $user->xp }} XP
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sky-100 ring-1 ring-sky-200/25">
+                        @if ($user->isAdmin())
+                            <span class="h-1.5 w-1.5 rounded-full bg-javora-accent-400"></span>
+                            Admin •
+                        @else
+                            <x-rank-badge :tier="$rankInfo['tier']" :name="$rankInfo['name']" class="h-5 w-5 shrink-0" />
+                            <span>{{ $rankInfo['name'] }} •</span>
+                        @endif
+                        {{ $user->xp }} XP
                     </span>
                     <span class="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-400/30">
                         🔥 {{ $user->current_streak }} Hari Streak
+                    </span>
+                    <span class="inline-flex items-center gap-1 rounded-full bg-sky-400/15 px-2.5 py-1 text-[11px] font-semibold text-sky-200 ring-1 ring-sky-300/25">
+                        ❄️ Winter Edition
                     </span>
                 </div>
                 <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -26,16 +36,23 @@
                 </p>
             </div>
 
-            <div class="w-full sm:w-56 rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur">
-                <div class="flex items-center justify-between text-xs font-bold">
-                    <span class="text-white">Progres Level {{ $user->level }}</span>
-                    <span class="text-javora-accent-400">{{ $xpPercent }}%</span>
+            <div class="w-full sm:w-64 rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur">
+                <div class="flex items-center justify-between gap-2.5 text-xs font-bold">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <x-rank-badge :tier="$rankInfo['tier']" :name="$rankInfo['name']" class="h-9 w-9 shrink-0" />
+                        <span class="text-sm font-extrabold text-white truncate">{{ $rankInfo['name'] }}</span>
+                    </div>
+                    <span class="text-sm font-extrabold text-javora-accent-400 shrink-0">{{ $rankInfo['progress_percent'] }}%</span>
                 </div>
-                <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/15">
-                    <div class="h-full rounded-full bg-javora-accent-500 transition-all" style="width: {{ $xpPercent }}%"></div>
+                <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/15">
+                    <div class="h-full rounded-full bg-javora-accent-500 transition-all" style="width: {{ $rankInfo['progress_percent'] }}%"></div>
                 </div>
                 <p class="mt-2 text-[11px] text-javora-200/80">
-                    {{ 500 - $xpInLevel }} XP lagi menuju Level {{ $user->level + 1 }}
+                    @if ($rankInfo['next_name'])
+                        {{ $rankInfo['xp_to_next'] }} XP lagi menuju {{ $rankInfo['next_name'] }}
+                    @else
+                        Rank tertinggi telah tercapai!
+                    @endif
                 </p>
             </div>
         </div>

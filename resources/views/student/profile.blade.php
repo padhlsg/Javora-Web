@@ -26,14 +26,47 @@
             </button>
         </div>
 
-        {{-- Bar XP & Statistik --}}
+        {{-- Bar Rank & Statistik --}}
         <div class="mt-6 rounded-2xl bg-javora-50 p-4 ring-1 ring-javora-100">
-            <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-javora-600">Level {{ $user->level }}</span>
-                <span class="text-javora-accent-600">{{ $user->xp }} XP ({{ $xpInLevel }}/500)</span>
+            <div class="flex items-center justify-between gap-3 text-xs font-bold">
+                <div class="flex items-center gap-2.5">
+                    <x-rank-badge :tier="$rankInfo['tier']" :name="$rankInfo['name']" class="h-10 w-10 shrink-0" />
+                    <div>
+                        <span class="block text-sm font-extrabold text-javora-600">{{ $rankInfo['name'] }}</span>
+                        <span class="text-[11px] font-medium text-slate-500">Rank Saat Ini</span>
+                    </div>
+                </div>
+                <span class="text-javora-accent-600">
+                    {{ $user->xp }} XP
+                    @if ($rankInfo['next_min_xp'])
+                        ({{ $user->xp }}/{{ $rankInfo['next_min_xp'] }})
+                    @endif
+                </span>
             </div>
-            <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white">
-                <div class="h-full rounded-full bg-javora-accent-500" style="width: {{ $xpPercent }}%"></div>
+            <div class="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-white">
+                <div class="h-full rounded-full bg-javora-accent-500 transition-all" style="width: {{ $rankInfo['progress_percent'] }}%"></div>
+            </div>
+            <p class="mt-2 text-[11px] text-slate-500">
+                @if ($rankInfo['next_name'])
+                    Butuh <span class="font-bold text-javora-600">{{ $rankInfo['xp_to_next'] }} XP</span> lagi untuk naik ke rank <span class="font-bold text-javora-accent-600">{{ $rankInfo['next_name'] }}</span>.
+                @else
+                    Kamu sudah mencapai rank tertinggi Java Grandmaster!
+                @endif
+            </p>
+
+            {{-- Jalur Kenaikan Rank Java --}}
+            <div class="mt-3.5 pt-3 border-t border-javora-200/70 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                @foreach ($ranks as $tierItem)
+                    @php
+                        $isCurrent = $tierItem['tier'] === $rankInfo['tier'];
+                        $isUnlocked = $user->xp >= $tierItem['min_xp'];
+                    @endphp
+                    <div class="rounded-xl px-2.5 py-2.5 text-center ring-1 transition {{ $isCurrent ? 'bg-javora-600 text-white ring-javora-600 shadow-sm' : ($isUnlocked ? 'bg-white text-javora-600 ring-javora-200' : 'bg-white/60 text-slate-400 ring-slate-200/70 opacity-60') }}">
+                        <x-rank-badge :tier="$tierItem['tier']" :name="$tierItem['name']" class="mx-auto mb-1.5 h-9 w-9 {{ $isUnlocked ? '' : 'grayscale opacity-60' }}" />
+                        <p class="text-[11px] font-extrabold truncate">{{ $tierItem['name'] }}</p>
+                        <p class="text-[10px] {{ $isCurrent ? 'text-javora-accent-400 font-bold' : 'opacity-75' }}">{{ $tierItem['min_xp'] }} XP</p>
+                    </div>
+                @endforeach
             </div>
         </div>
 

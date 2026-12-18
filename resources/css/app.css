@@ -8,17 +8,17 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    /* Primary Brand Navy — matches the Javora cup & wordmark (#131C2E) */
-    --color-javora-50: #f3f5f9;
-    --color-javora-100: #e3e8f1;
-    --color-javora-200: #c5d0e3;
-    --color-javora-500: #253657;
+    /* Winter Frost Navy Palette — icy slate-blue tints with deep midnight navy (#131C2E) */
+    --color-javora-50: #f0f7ff;
+    --color-javora-100: #dff0fe;
+    --color-javora-200: #bae0fd;
+    --color-javora-500: #1e3a5f;
     --color-javora-600: #131c2e;
-    --color-javora-700: #0e1625;
-    --color-javora-800: #0a101c;
-    --color-javora-900: #070b14;
+    --color-javora-700: #0e1a30;
+    --color-javora-800: #091326;
+    --color-javora-900: #050c1a;
 
-    /* Secondary Brand Orange — matches the Javora checkmark & sparkle (#F26532) */
+    /* Cozy Hearth Orange Accent — warm contrast against winter frost (#F26532) */
     --color-javora-accent-50: #fff4ef;
     --color-javora-accent-100: #ffe4d8;
     --color-javora-accent-400: #ff8254;
@@ -28,6 +28,7 @@
 
 @layer base {
     body {
-        @apply bg-slate-50 text-javora-600 antialiased selection:bg-javora-accent-100 selection:text-javora-700;
+        @apply text-javora-600 antialiased selection:bg-sky-100 selection:text-javora-700;
+        background: linear-gradient(180deg, #edf6ff 0%, #f6faff 48%, #ebf4ff 100%);
     }
 }

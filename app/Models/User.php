@@ -34,6 +34,20 @@ class User extends Authenticatable
     public const ROLE_ADMIN = 'admin';
 
     /**
+     * Progressive Java-themed rank tiers ordered from lowest to highest min XP.
+     *
+     * @var list<array{tier: int, name: string, min_xp: int}>
+     */
+    public const RANKS = [
+        ['tier' => 1, 'name' => 'Byte Novice', 'min_xp' => 0],
+        ['tier' => 2, 'name' => 'Syntax Crafter', 'min_xp' => 100],
+        ['tier' => 3, 'name' => 'Class Builder', 'min_xp' => 250],
+        ['tier' => 4, 'name' => 'OOP Architect', 'min_xp' => 500],
+        ['tier' => 5, 'name' => 'JVM Maestro', 'min_xp' => 900],
+        ['tier' => 6, 'name' => 'Java Grandmaster', 'min_xp' => 1500],
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -100,5 +114,67 @@ class User extends Authenticatable
         $this->xp += $amount;
         $this->level = intdiv($this->xp, 500) + 1;
         $this->save();
+    }
+
+    /**
+     * Get the user's current Java-themed rank tier and progress toward the next rank.
+     *
+     * @return array{
+     *     tier: int,
+     *     name: string,
+     *     min_xp: int,
+     *     next_name: string|null,
+     *     next_min_xp: int|null,
+     *     xp_to_next: int,
+     *     progress_percent: int,
+     * }
+     */
+    public function rankInfo(): array
+    {
+        $xp = max(0, (int) $this->xp);
+        $ranks = self::RANKS;
+        $currentIndex = 0;
+
+        foreach ($ranks as $index => $rank) {
+            if ($xp >= $rank['min_xp']) {
+                $currentIndex = $index;
+            }
+        }
+
+        $current = $ranks[$currentIndex];
+        $next = $ranks[$currentIndex + 1] ?? null;
+
+        if (! $next) {
+            return [
+                'tier' => $current['tier'],
+                'name' => $current['name'],
+                'min_xp' => $current['min_xp'],
+                'next_name' => null,
+                'next_min_xp' => null,
+                'xp_to_next' => 0,
+                'progress_percent' => 100,
+            ];
+        }
+
+        $span = max(1, $next['min_xp'] - $current['min_xp']);
+        $progress = (int) round((($xp - $current['min_xp']) / $span) * 100);
+
+        return [
+            'tier' => $current['tier'],
+            'name' => $current['name'],
+            'min_xp' => $current['min_xp'],
+            'next_name' => $next['name'],
+            'next_min_xp' => $next['min_xp'],
+            'xp_to_next' => max(0, $next['min_xp'] - $xp),
+            'progress_percent' => min(100, max(0, $progress)),
+        ];
+    }
+
+    /**
+     * Get the user's current Java rank name.
+     */
+    public function rankName(): string
+    {
+        return $this->rankInfo()['name'];
     }
 }

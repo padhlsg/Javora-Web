@@ -38,7 +38,7 @@
             Yakin Mau Keluar?
         </h2>
         <p class="mt-2 text-sm text-slate-500 leading-relaxed">
-            Sesi akunmu akan diakhiri. Tenang, semua <span class="font-semibold text-javora-600">XP, Level &amp; Draft kuis</span> kamu tetap tersimpan aman.
+            Sesi akunmu akan diakhiri. Tenang, semua <span class="font-semibold text-javora-600">XP, Rank &amp; Draft kuis</span> kamu tetap tersimpan aman.
         </p>
 
         <div class="mt-6 grid grid-cols-2 gap-3">

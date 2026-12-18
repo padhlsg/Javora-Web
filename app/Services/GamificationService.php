@@ -45,8 +45,8 @@ class GamificationService
             'icon' => 'trophy',
         ],
         'xp_500' => [
-            'title' => 'Naik Level!',
-            'description' => 'Kumpulkan minimal 500 XP.',
+            'title' => 'OOP Architect',
+            'description' => 'Kumpulkan minimal 500 XP untuk mencapai rank OOP Architect.',
             'icon' => 'bolt',
         ],
     ];

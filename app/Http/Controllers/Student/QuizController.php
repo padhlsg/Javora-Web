@@ -202,6 +202,7 @@ class QuizController extends Controller
             'xp_gained' => $result['is_correct'] ? 10 : 0,
             'user_xp' => $user->xp,
             'user_level' => $user->level,
+            'user_rank' => $user->rankName(),
             'finished' => $result['finished'],
             'next_url' => $result['finished']
                 ? route('attempts.result', $attempt)

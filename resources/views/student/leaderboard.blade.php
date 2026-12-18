@@ -49,9 +49,11 @@
                         <p class="text-[11px] sm:text-xs font-bold text-javora-accent-600">
                             {{ $entry['user']->xp }} XP
                         </p>
-                        <p class="text-[10px] font-semibold text-slate-400">
-                            Lvl {{ $entry['user']->level }}
-                        </p>
+                        @php $podiumRank = $entry['user']->rankInfo(); @endphp
+                        <div class="mt-1 inline-flex items-center justify-center gap-1">
+                            <x-rank-badge :tier="$podiumRank['tier']" :name="$podiumRank['name']" class="h-5 w-5 shrink-0" />
+                            <span class="text-[10px] font-semibold text-slate-500">{{ $podiumRank['name'] }}</span>
+                        </div>
                     </div>
                 @endforeach
             </div>
@@ -60,17 +62,19 @@
 
     {{-- Highlight Posisi Pengguna Saat Ini --}}
     @if ($currentUser->isStudent())
+        @php $myRankInfo = $currentUser->rankInfo(); @endphp
         <section class="rounded-2xl bg-javora-600 p-4 sm:p-5 text-white shadow-md shadow-javora-600/20 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
                 <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-sm font-extrabold">
                     #{{ $currentRank }}
                 </span>
+                <x-rank-badge :tier="$myRankInfo['tier']" :name="$myRankInfo['name']" class="h-9 w-9 shrink-0" />
                 <div>
                     <p class="text-sm sm:text-base font-extrabold">
                         {{ $currentUser->name }} <span class="text-javora-accent-400">(Kamu)</span>
                     </p>
                     <p class="text-xs text-javora-200">
-                        Level {{ $currentUser->level }} • Teruskan semangat latihanmu!
+                        {{ $myRankInfo['name'] }} • Teruskan semangat latihanmu!
                     </p>
                 </div>
             </div>
@@ -96,6 +100,7 @@
                 @foreach ($topThree->concat($others) as $entry)
                     @php
                         $isMe = $entry['user']->id === $currentUser->id;
+                        $entryRankInfo = $entry['user']->rankInfo();
                     @endphp
                     <li class="flex items-center justify-between gap-4 px-5 py-3.5 {{ $isMe ? 'bg-javora-accent-50/70' : '' }}">
                         <div class="flex items-center gap-3.5 min-w-0">
@@ -112,7 +117,10 @@
                                         <span class="ml-1 rounded-full bg-javora-accent-500 px-2 py-0.5 text-[10px] font-bold text-white">Kamu</span>
                                     @endif
                                 </p>
-                                <p class="text-xs text-slate-400">Level {{ $entry['user']->level }}</p>
+                                <div class="mt-0.5 flex items-center gap-1.5">
+                                    <x-rank-badge :tier="$entryRankInfo['tier']" :name="$entryRankInfo['name']" class="h-4 w-4 shrink-0" />
+                                    <span class="text-xs text-slate-400">{{ $entryRankInfo['name'] }}</span>
+                                </div>
                             </div>
                         </div>
 

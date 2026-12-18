@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\QuizAttempt;
+use App\Models\User;
 use App\Services\GamificationService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -34,8 +35,7 @@ class ProfileController extends Controller
             ? (int) round($finishedAttempts->avg('percentage'))
             : 0;
 
-        $xpInLevel = $user->xp % 500;
-        $xpPercent = min(100, (int) round(($xpInLevel / 500) * 100));
+        $rankInfo = $user->rankInfo();
         $badges = $this->gamification->getBadgesForUser($user);
         $bookmarksCount = $user->bookmarkedQuestions()->count();
 
@@ -44,8 +44,8 @@ class ProfileController extends Controller
             'finishedCount' => $finishedAttempts->count(),
             'passedCount' => $passedCount,
             'averageScore' => $averageScore,
-            'xpInLevel' => $xpInLevel,
-            'xpPercent' => $xpPercent,
+            'rankInfo' => $rankInfo,
+            'ranks' => User::RANKS,
             'badges' => $badges,
             'bookmarksCount' => $bookmarksCount,
         ]);

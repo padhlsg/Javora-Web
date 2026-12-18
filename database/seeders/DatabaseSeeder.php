@@ -62,7 +62,7 @@ class DatabaseSeeder extends Seeder
                 'title' => 'Java Dasar: Tipe Data, Variabel & Operator',
                 'description' => 'Uji pemahaman dasar tentang tipe data primitif, String, konversi tipe, dan operator di bahasa pemrograman Java.',
                 'difficulty' => 'beginner',
-                'duration_minutes' => 15,
+                'duration_minutes' => 10,
                 'passing_score' => 70,
                 'is_published' => true,
                 'questions' => [
@@ -138,7 +138,7 @@ class DatabaseSeeder extends Seeder
                 'title' => 'OOP di Java: Class, Inheritance & Polymorphism',
                 'description' => 'Latihan konsep Object-Oriented Programming (OOP) di Java: pewarisan, overriding, interface, dan enkapsulasi.',
                 'difficulty' => 'intermediate',
-                'duration_minutes' => 20,
+                'duration_minutes' => 15,
                 'passing_score' => 70,
                 'is_published' => true,
                 'questions' => [

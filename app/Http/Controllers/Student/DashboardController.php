@@ -78,9 +78,6 @@ class DashboardController extends Controller
 
         $currentRank = $higherXpCount + 1;
 
-        $xpInLevel = $user->xp % 500;
-        $xpPercent = min(100, (int) round(($xpInLevel / 500) * 100));
-
         return view('dashboard', [
             'user' => $user,
             'quizCards' => $quizCards,
@@ -89,8 +86,7 @@ class DashboardController extends Controller
             'totalAttemptsCount' => $finishedAttemptsAll->count(),
             'averageAccuracy' => $averageAccuracy,
             'currentRank' => $currentRank,
-            'xpInLevel' => $xpInLevel,
-            'xpPercent' => $xpPercent,
+            'rankInfo' => $user->rankInfo(),
         ]);
     }
 }

@@ -7,6 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'Javora — Kuis Latihan OOP Java')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,27 +16,30 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-slate-50 font-sans text-javora-600">
+<body class="min-h-screen font-sans text-javora-600 relative">
     @php
         $user = auth()->user();
         $hideNav = trim($__env->yieldContent('hide_nav')) === 'true';
-        $xpInLevel = $user ? ($user->xp % 500) : 0;
-        $xpPercent = min(100, (int) round(($xpInLevel / 500) * 100));
+        $rankInfo = $user ? $user->rankInfo() : null;
     @endphp
 
+    <x-winter-snow :density="$hideNav ? 'subtle' : 'normal'" />
+
     @if ($hideNav)
-        <main class="min-h-screen">
+        <main class="relative z-10 min-h-screen">
             @yield('content')
         </main>
     @else
-        <div class="min-h-screen lg:flex">
-            {{-- Sidebar Desktop --}}
-            <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30">
-                <div class="flex h-16 items-center gap-2.5 px-6 border-b border-slate-100">
-                    <x-javora-logo class="h-8 w-8 text-javora-600 shrink-0" />
-                    <div>
-                        <span class="text-xl font-extrabold tracking-tight text-javora-600">Javora</span>
-                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 -mt-1">OOP Java Quiz</span>
+        <div class="relative z-10 min-h-screen lg:flex">
+            {{-- Sidebar Desktop (Frosted Winter) --}}
+            <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white/85 backdrop-blur-md border-r border-sky-100 z-30">
+                <div class="flex h-16 items-center justify-between px-6 border-b border-sky-100/80">
+                    <div class="flex items-center gap-2.5">
+                        <x-javora-logo class="h-8 w-8 text-javora-600 shrink-0" />
+                        <div>
+                            <span class="text-xl font-extrabold tracking-tight text-javora-600">Javora</span>
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-sky-600/80 -mt-1">❄️ Winter</span>
+                        </div>
                     </div>
                 </div>
 
@@ -96,19 +100,30 @@
                     @endif
                 </nav>
 
-                {{-- Ringkasan Level & XP di Sidebar --}}
+                {{-- Ringkasan Rank & XP di Sidebar --}}
                 @if ($user)
                     <div class="p-4 border-t border-slate-100 space-y-3">
                         <div class="rounded-2xl bg-javora-50 p-3.5 ring-1 ring-javora-100">
-                            <div class="flex items-center justify-between text-xs font-bold">
-                                <span class="text-javora-600">Level {{ $user->level }}</span>
-                                <span class="text-javora-accent-600">{{ $user->xp }} XP</span>
+                            <div class="flex items-center justify-between gap-2 text-xs font-bold">
+                                @if ($user->isAdmin())
+                                    <span class="text-javora-600">Admin</span>
+                                @else
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <x-rank-badge :tier="$rankInfo['tier']" :name="$rankInfo['name']" class="h-8 w-8 shrink-0" />
+                                        <span class="text-javora-600 font-extrabold truncate">{{ $rankInfo['name'] }}</span>
+                                    </div>
+                                @endif
+                                <span class="text-javora-accent-600 shrink-0">{{ $user->xp }} XP</span>
                             </div>
-                            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-white">
-                                <div class="h-full rounded-full bg-javora-accent-500 transition-all" style="width: {{ $xpPercent }}%"></div>
+                            <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white">
+                                <div class="h-full rounded-full bg-javora-accent-500 transition-all" style="width: {{ $rankInfo['progress_percent'] }}%"></div>
                             </div>
                             <p class="mt-1.5 text-[11px] text-slate-500">
-                                {{ 500 - $xpInLevel }} XP lagi ke Level {{ $user->level + 1 }}
+                                @if ($rankInfo['next_name'])
+                                    {{ $rankInfo['xp_to_next'] }} XP lagi ke {{ $rankInfo['next_name'] }}
+                                @else
+                                    Rank tertinggi tercapai!
+                                @endif
                             </p>
                         </div>
 
@@ -127,8 +142,8 @@
 
             {{-- Konten Utama --}}
             <div class="flex-1 lg:pl-64 flex flex-col min-h-screen">
-                {{-- Header Mobile --}}
-                <header class="sticky top-0 z-20 flex h-16 items-center justify-between bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-6 lg:hidden">
+                {{-- Header Mobile (Frosted Winter) --}}
+                <header class="sticky top-0 z-20 flex h-16 items-center justify-between bg-white/85 backdrop-blur-md border-b border-sky-100 px-4 sm:px-6 lg:hidden">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
                         <x-javora-logo class="h-7 w-7 text-javora-600" />
                         <span class="text-lg font-extrabold tracking-tight text-javora-600">Javora</span>
@@ -142,9 +157,16 @@
                                 </svg>
                                 {{ $user->xp }} XP
                             </span>
-                            <span class="inline-flex items-center rounded-full bg-javora-600 px-2.5 py-1 text-xs font-bold text-white">
-                                Lvl {{ $user->level }}
-                            </span>
+                            @if ($user->isAdmin())
+                                <span class="inline-flex items-center rounded-full bg-javora-600 px-2.5 py-1 text-xs font-bold text-white">
+                                    Admin
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 rounded-full bg-javora-50 px-2.5 py-1 text-xs font-bold text-javora-600 ring-1 ring-javora-200/80">
+                                    <x-rank-badge :tier="$rankInfo['tier']" :name="$rankInfo['name']" class="h-5 w-5 shrink-0" />
+                                    <span>{{ $rankInfo['name'] }}</span>
+                                </span>
+                            @endif
                         </div>
                     @endif
                 </header>
@@ -164,7 +186,7 @@
             </div>
 
             {{-- Bottom Navigation Mobile --}}
-            <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200/80 px-4 py-2 lg:hidden" aria-label="Navigasi bawah">
+            <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-md border-t border-sky-100 px-4 py-2 lg:hidden" aria-label="Navigasi bawah">
                 <div class="mx-auto max-w-md grid grid-cols-4 gap-1.5">
                     <a href="{{ route('dashboard') }}"
                         class="flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition {{ request()->routeIs('dashboard') ? 'bg-javora-600 text-white' : 'text-slate-500 hover:text-javora-600' }}">

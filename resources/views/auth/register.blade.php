@@ -4,25 +4,26 @@
 
 @section('content')
 <div class="min-h-screen flex flex-col lg:grid lg:grid-cols-12">
-    {{-- Panel kiri khusus desktop --}}
-    <section class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-between bg-gradient-to-br from-javora-900 via-javora-600 to-javora-500 p-10 xl:p-14 text-white relative overflow-hidden">
-        <div class="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-javora-accent-500/20 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-javora-500/35 blur-3xl"></div>
+    {{-- Panel kiri khusus desktop (Winter Theme) --}}
+    <section class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-between bg-gradient-to-br from-[#061021] via-[#0f2544] to-[#1a3a63] p-10 xl:p-14 text-white relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-sky-400/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute top-1/3 right-10 h-64 w-64 rounded-full bg-cyan-300/10 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-javora-accent-500/15 blur-3xl"></div>
 
         <div class="relative z-10 flex items-center gap-3.5">
-            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white ring-1 ring-white/25 shadow-lg shadow-black/20">
+            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white ring-1 ring-sky-200/50 shadow-lg shadow-sky-950/30">
                 <x-javora-logo class="h-9 w-9 text-[#131c2e]" />
             </span>
             <div>
                 <p class="text-xl font-extrabold leading-none tracking-tight">Javora</p>
-                <p class="mt-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-slate-300">Java Quiz Platform</p>
+                <p class="mt-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-sky-200/90">❄️ Winter Edition</p>
             </div>
         </div>
 
         <div class="relative z-10 my-auto py-8 max-w-xl">
-            <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-javora-accent-400 ring-1 ring-white/15">
-                <span class="h-2 w-2 rounded-full bg-javora-accent-500"></span>
-                Mulai Perjalanan Java-mu
+            <span class="inline-flex items-center gap-2 rounded-full bg-sky-400/15 px-3.5 py-1.5 text-xs font-semibold text-sky-200 ring-1 ring-sky-300/25">
+                <span class="text-sky-300">❄️</span>
+                Edisi Musim Dingin • Mulai Perjalanan Java-mu
             </span>
 
             <h1 class="mt-5 text-3xl xl:text-4xl font-extrabold leading-tight tracking-tight">
@@ -43,7 +44,7 @@
                     <span class="font-mono text-[11px] text-slate-400">Student.java</span>
                 </div>
                 <pre class="p-5 font-mono text-xs xl:text-[13px] leading-relaxed text-slate-200 overflow-x-auto"><code><span class="text-sky-400">class</span> <span class="text-amber-300">Student</span> {
-    <span class="text-sky-400">int</span> level = <span class="text-javora-accent-400">1</span>;
+    <span class="text-sky-400">String</span> rank = <span class="text-amber-200">"Byte Novice"</span>;
     <span class="text-sky-400">int</span> xp = <span class="text-javora-accent-400">0</span>;
     <span class="text-sky-400">void</span> <span class="text-javora-accent-400">jawabBenar</span>() {
         xp += <span class="text-javora-accent-400">10</span>;
@@ -57,9 +58,9 @@
         </p>
     </section>
 
-    {{-- Panel kanan / tampilan utama mobile --}}
-    <section class="flex-1 lg:col-span-6 xl:col-span-5 flex flex-col justify-center px-5 py-8 sm:px-8 lg:px-12 bg-white lg:bg-slate-50">
-        <div class="mx-auto w-full max-w-md lg:rounded-3xl lg:bg-white lg:p-8 lg:shadow-xl lg:shadow-slate-200/70 lg:ring-1 lg:ring-slate-200/80">
+    {{-- Panel kanan / tampilan utama mobile Frosted Winter --}}
+    <section class="flex-1 lg:col-span-6 xl:col-span-5 flex flex-col justify-center px-5 py-8 sm:px-8 lg:px-12 bg-transparent">
+        <div class="mx-auto w-full max-w-md rounded-3xl bg-white/90 backdrop-blur-md p-6 sm:p-8 shadow-xl shadow-sky-900/10 ring-1 ring-sky-100">
             <div class="flex flex-col items-center text-center">
                 <div class="flex items-center gap-2.5">
                     <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200/80 shadow-sm">

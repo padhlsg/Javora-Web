@@ -208,8 +208,44 @@ test('student earns perfect score bonus xp, daily streak, and badges', function 
         ->and($attempt->bonus_xp)->toBe(50)
         ->and($attempt->xp_earned)->toBe(100)
         ->and($siti->xp)->toBe(100)
+        ->and($siti->rankName())->toBe('Syntax Crafter')
         ->and($siti->current_streak)->toBe(3)
         ->and($siti->longest_streak)->toBe(3)
         ->and($siti->badges()->pluck('badge_key')->all())
         ->toContain('first_quiz', 'quiz_passed', 'perfect_score', 'streak_3');
+});
+
+test('student rank progresses through Java-themed tiers based on XP', function () {
+    $student = User::factory()->create(['xp' => 0]);
+
+    expect($student->rankName())->toBe('Byte Novice')
+        ->and($student->rankInfo()['next_name'])->toBe('Syntax Crafter');
+
+    $student->xp = 100;
+    expect($student->rankName())->toBe('Syntax Crafter');
+
+    $student->xp = 250;
+    expect($student->rankName())->toBe('Class Builder');
+
+    $student->xp = 500;
+    expect($student->rankName())->toBe('OOP Architect');
+
+    $student->xp = 900;
+    expect($student->rankName())->toBe('JVM Maestro');
+
+    $student->xp = 1500;
+    expect($student->rankName())->toBe('Java Grandmaster')
+        ->and($student->rankInfo()['next_name'])->toBeNull()
+        ->and($student->rankInfo()['progress_percent'])->toBe(100);
+
+    $this->actingAs($student)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Java Grandmaster');
+
+    $this->actingAs($student)
+        ->get(route('profile'))
+        ->assertOk()
+        ->assertSee('Java Grandmaster')
+        ->assertSee('Byte Novice');
 });
