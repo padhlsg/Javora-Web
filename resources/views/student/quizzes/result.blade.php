@@ -3,6 +3,8 @@
 @section('title', 'Hasil Kuis — ' . $quiz->title)
 
 @section('content')
+<x-achievement-toast :badges="$newlyUnlockedBadges ?? []" />
+
 <div class="space-y-6">
     {{-- Ringkasan Hasil --}}
     <section class="rounded-3xl bg-white p-6 sm:p-8 shadow-sm ring-1 ring-slate-200/80 text-center">
@@ -46,6 +48,32 @@
                 <p class="text-[11px] text-slate-400">Nyawa kopi</p>
             </div>
         </div>
+
+        @if (! empty($newlyUnlockedBadges))
+            <div class="mt-6 max-w-2xl mx-auto rounded-2xl border border-javora-accent-100 bg-javora-accent-50/70 p-4 text-left">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-javora-accent-600">
+                    🏆 Lencana Baru Terbuka ({{ count($newlyUnlockedBadges) }})
+                </p>
+                <div class="mt-2.5 flex flex-wrap gap-2">
+                    @foreach ($newlyUnlockedBadges as $badge)
+                        <span class="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-javora-600 ring-1 ring-javora-accent-200/80 shadow-xs">
+                            <span>
+                                @switch($badge['icon'])
+                                    @case('flag') 🚩 @break
+                                    @case('check') ✓ @break
+                                    @case('star') ★ @break
+                                    @case('flame') 🔥 @break
+                                    @case('trophy') 🏆 @break
+                                    @case('bolt') ⚡ @break
+                                    @default 🔖
+                                @endswitch
+                            </span>
+                            <span>{{ $badge['title'] }}</span>
+                        </span>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
             <form method="POST" action="{{ route('quizzes.start', $quiz) }}">

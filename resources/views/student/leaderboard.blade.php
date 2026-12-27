@@ -25,7 +25,6 @@
                 @foreach ($podiumOrder as $entry)
                     @php
                         $isFirst = $entry['rank'] === 1;
-                        $initial = strtoupper(mb_substr($entry['user']->name, 0, 1));
                         $badgeColor = match ($entry['rank']) {
                             1 => 'bg-amber-400 text-amber-950',
                             2 => 'bg-slate-300 text-slate-800',
@@ -34,18 +33,24 @@
                     @endphp
 
                     <div class="flex flex-col items-center {{ $isFirst ? '-mt-4' : '' }}">
-                        <div class="relative">
-                            <div class="flex items-center justify-center rounded-full font-extrabold text-white shadow-md {{ $isFirst ? 'h-16 w-16 sm:h-20 sm:w-20 bg-javora-600 ring-4 ring-amber-300 text-xl sm:text-2xl' : 'h-13 w-13 sm:h-16 sm:w-16 bg-javora-500 ring-2 ring-slate-200 text-lg sm:text-xl' }}">
-                                {{ $initial }}
+                        <a href="{{ route('users.show', $entry['user']) }}"
+                            title="Lihat profil {{ $entry['user']->name }}"
+                            class="group flex flex-col items-center max-w-full focus:outline-none">
+                            <div class="relative transition-transform duration-200 group-hover:scale-105">
+                                <x-user-avatar
+                                    :user="$entry['user']"
+                                    :text-class="$isFirst ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'"
+                                    class="rounded-full text-white shadow-md {{ $isFirst ? 'h-16 w-16 sm:h-20 sm:w-20 bg-javora-600 ring-4 ring-amber-300' : 'h-13 w-13 sm:h-16 sm:w-16 bg-javora-500 ring-2 ring-slate-200' }}"
+                                />
+                                <span class="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold shadow {{ $badgeColor }}">
+                                    {{ $entry['rank'] }}
+                                </span>
                             </div>
-                            <span class="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold shadow {{ $badgeColor }}">
-                                {{ $entry['rank'] }}
-                            </span>
-                        </div>
 
-                        <p class="mt-3 text-xs sm:text-sm font-extrabold text-javora-600 truncate max-w-full">
-                            {{ $entry['user']->name }}
-                        </p>
+                            <p class="mt-3 text-xs sm:text-sm font-extrabold text-javora-600 truncate max-w-full transition-colors group-hover:text-javora-accent-600 group-hover:underline">
+                                {{ $entry['user']->name }}
+                            </p>
+                        </a>
                         <p class="text-[11px] sm:text-xs font-bold text-javora-accent-600">
                             {{ $entry['user']->xp }} XP
                         </p>
@@ -68,7 +73,7 @@
                 <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-sm font-extrabold">
                     #{{ $currentRank }}
                 </span>
-                <x-rank-badge :tier="$myRankInfo['tier']" :name="$myRankInfo['name']" class="h-9 w-9 shrink-0" />
+                <x-user-avatar :user="$currentUser" text-class="text-xs" class="h-10 w-10 shrink-0 rounded-full bg-white/15 text-white ring-1 ring-white/25" />
                 <div>
                     <p class="text-sm sm:text-base font-extrabold">
                         {{ $currentUser->name }} <span class="text-javora-accent-400">(Kamu)</span>
@@ -107,21 +112,27 @@
                             <span class="w-7 text-center text-sm font-extrabold {{ $entry['rank'] <= 3 ? 'text-javora-accent-600' : 'text-slate-400' }}">
                                 #{{ $entry['rank'] }}
                             </span>
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-javora-100 text-xs font-extrabold text-javora-600">
-                                {{ strtoupper(mb_substr($entry['user']->name, 0, 1)) }}
-                            </span>
-                            <div class="min-w-0">
-                                <p class="text-sm font-bold text-javora-600 truncate">
-                                    {{ $entry['user']->name }}
-                                    @if ($isMe)
-                                        <span class="ml-1 rounded-full bg-javora-accent-500 px-2 py-0.5 text-[10px] font-bold text-white">Kamu</span>
-                                    @endif
-                                </p>
-                                <div class="mt-0.5 flex items-center gap-1.5">
-                                    <x-rank-badge :tier="$entryRankInfo['tier']" :name="$entryRankInfo['name']" class="h-4 w-4 shrink-0" />
-                                    <span class="text-xs text-slate-400">{{ $entryRankInfo['name'] }}</span>
+                            <a href="{{ route('users.show', $entry['user']) }}"
+                                title="Lihat profil {{ $entry['user']->name }}"
+                                class="group flex items-center gap-3.5 min-w-0 focus:outline-none">
+                                <x-user-avatar
+                                    :user="$entry['user']"
+                                    text-class="text-xs"
+                                    class="h-9 w-9 shrink-0 rounded-full bg-javora-100 text-javora-600 transition group-hover:ring-2 group-hover:ring-javora-accent-400 group-hover:scale-105"
+                                />
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-javora-600 truncate transition-colors group-hover:text-javora-accent-600 group-hover:underline">
+                                        {{ $entry['user']->name }}
+                                        @if ($isMe)
+                                            <span class="ml-1 rounded-full bg-javora-accent-500 px-2 py-0.5 text-[10px] font-bold text-white">Kamu</span>
+                                        @endif
+                                    </p>
+                                    <div class="mt-0.5 flex items-center gap-1.5">
+                                        <x-rank-badge :tier="$entryRankInfo['tier']" :name="$entryRankInfo['name']" class="h-4 w-4 shrink-0" />
+                                        <span class="text-xs text-slate-400">{{ $entryRankInfo['name'] }}</span>
+                                    </div>
                                 </div>
-                            </div>
+                            </a>
                         </div>
 
                         <span class="text-sm font-extrabold text-javora-600 shrink-0">

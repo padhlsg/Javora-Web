@@ -5,6 +5,8 @@ use App\Models\QuizAttempt;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -213,6 +215,21 @@ test('student earns perfect score bonus xp, daily streak, and badges', function 
         ->and($siti->longest_streak)->toBe(3)
         ->and($siti->badges()->pluck('badge_key')->all())
         ->toContain('first_quiz', 'quiz_passed', 'perfect_score', 'streak_3');
+
+    // Toast pencapaian baru tampil sekali pada halaman hasil dan tidak terulang saat refresh
+    $this->actingAs($siti)
+        ->get(route('attempts.result', $attempt))
+        ->assertOk()
+        ->assertSee('achievement-toast-root', false)
+        ->assertSee('Lencana Baru Terbuka (4)')
+        ->assertSee('Langkah Pertama')
+        ->assertSee('Skor Sempurna');
+
+    $this->actingAs($siti)
+        ->get(route('attempts.result', $attempt))
+        ->assertOk()
+        ->assertDontSee('achievement-toast-root', false)
+        ->assertDontSee('Lencana Baru Terbuka');
 });
 
 test('student rank progresses through Java-themed tiers based on XP', function () {
@@ -248,4 +265,93 @@ test('student rank progresses through Java-themed tiers based on XP', function (
         ->assertOk()
         ->assertSee('Java Grandmaster')
         ->assertSee('Byte Novice');
+});
+
+test('student can view another student public profile from leaderboard without seeing private email', function () {
+    $this->seed(DatabaseSeeder::class);
+    $siti = User::query()->where('email', 'siti@javora.test')->firstOrFail();
+    $budi = User::query()->where('email', 'budi@javora.test')->firstOrFail();
+    $admin = User::query()->where('email', 'admin@javora.test')->firstOrFail();
+
+    $this->actingAs($siti)
+        ->get(route('leaderboard'))
+        ->assertOk()
+        ->assertSee(route('users.show', $budi), false);
+
+    $this->actingAs($siti)
+        ->get(route('users.show', $budi))
+        ->assertOk()
+        ->assertSee('Budi Santoso')
+        ->assertSee('Byte Novice')
+        ->assertSee('Lencana Pencapaian')
+        ->assertSee('Aktivitas Terbaru')
+        ->assertSee('Java Dasar: Tipe Data, Variabel & Operator')
+        ->assertDontSee('budi@javora.test')
+        ->assertDontSee('Keluar (Logout)');
+
+    $this->actingAs($siti)
+        ->get(route('users.show', $admin))
+        ->assertNotFound();
+});
+
+test('student can upload cropped avatar, see it on leaderboard and public profile, and delete it', function () {
+    Storage::fake('public');
+    $this->seed(DatabaseSeeder::class);
+
+    $budi = User::query()->where('email', 'budi@javora.test')->firstOrFail();
+    $siti = User::query()->where('email', 'siti@javora.test')->firstOrFail();
+
+    $firstImage = UploadedFile::fake()->image('avatar-1.jpg', 512, 512);
+
+    $this->actingAs($budi)
+        ->postJson(route('profile.avatar.update'), [
+            'avatar' => $firstImage,
+        ])
+        ->assertOk()
+        ->assertJsonStructure(['message', 'avatar_url']);
+
+    $budi->refresh();
+    $firstPath = $budi->avatar_path;
+
+    expect($firstPath)->not->toBeNull();
+    Storage::disk('public')->assertExists($firstPath);
+
+    // Upload kedua menggantikan & menghapus file avatar lama
+    $secondImage = UploadedFile::fake()->image('avatar-2.png', 512, 512);
+
+    $this->actingAs($budi)
+        ->postJson(route('profile.avatar.update'), [
+            'avatar' => $secondImage,
+        ])
+        ->assertOk();
+
+    $budi->refresh();
+    $secondPath = $budi->avatar_path;
+
+    expect($secondPath)->not->toBe($firstPath);
+    Storage::disk('public')->assertMissing($firstPath);
+    Storage::disk('public')->assertExists($secondPath);
+
+    $avatarUrl = $budi->avatarUrl();
+
+    // Tampil di profil sendiri, papan peringkat, dan profil publik yang dilihat user lain
+    $this->actingAs($budi)->get(route('profile'))->assertOk()->assertSee($avatarUrl, false);
+    $this->actingAs($siti)->get(route('leaderboard'))->assertOk()->assertSee($avatarUrl, false);
+    $this->actingAs($siti)->get(route('users.show', $budi))->assertOk()->assertSee($avatarUrl, false);
+
+    // Tolak file bukan gambar
+    $this->actingAs($budi)
+        ->postJson(route('profile.avatar.update'), [
+            'avatar' => UploadedFile::fake()->create('hack.php', 10, 'application/x-php'),
+        ])
+        ->assertUnprocessable();
+
+    // Hapus foto profil mengembalikan ke inisial
+    $this->actingAs($budi)
+        ->delete(route('profile.avatar.destroy'))
+        ->assertRedirect();
+
+    $budi->refresh();
+    expect($budi->avatar_path)->toBeNull();
+    Storage::disk('public')->assertMissing($secondPath);
 });

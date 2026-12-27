@@ -32,3 +32,72 @@
         background: linear-gradient(180deg, #edf6ff 0%, #f6faff 48%, #ebf4ff 100%);
     }
 }
+
+@keyframes achievement-shine {
+    0% {
+        transform: translateX(-140%) skewX(-20deg);
+        opacity: 0;
+    }
+    25% {
+        opacity: 0.75;
+    }
+    100% {
+        transform: translateX(240%) skewX(-20deg);
+        opacity: 0;
+    }
+}
+
+@keyframes badge-icon-pop {
+    0% {
+        transform: scale(0.45) rotate(-14deg);
+        opacity: 0;
+    }
+    60% {
+        transform: scale(1.16) rotate(4deg);
+        opacity: 1;
+    }
+    82% {
+        transform: scale(0.95) rotate(-2deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+@keyframes badge-ring-pop {
+    0% {
+        transform: scale(0.7);
+        opacity: 0.85;
+    }
+    100% {
+        transform: scale(1.65);
+        opacity: 0;
+    }
+}
+
+@keyframes achievement-progress {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
+.animate-achievement-shine {
+    animation: achievement-shine 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-badge-icon-pop {
+    animation: badge-icon-pop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-badge-ring-pop {
+    animation: badge-ring-pop 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-achievement-progress {
+    transform-origin: left center;
+    animation: achievement-progress var(--achievement-duration, 4200ms) linear forwards;
+}

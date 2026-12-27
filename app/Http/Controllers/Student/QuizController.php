@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\Option;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizAnswer;
@@ -17,9 +16,7 @@ use Illuminate\View\View;
 
 class QuizController extends Controller
 {
-    public function __construct(private readonly GamificationService $gamification)
-    {
-    }
+    public function __construct(private readonly GamificationService $gamification) {}
 
     public function start(Request $request, Quiz $quiz): RedirectResponse
     {
@@ -249,12 +246,23 @@ class QuizController extends Controller
             ->pluck('questions.id')
             ->all();
 
+        $newlyUnlockedBadges = collect($request->session()->pull("unlocked_badges_attempt_{$attempt->id}", []))
+            ->map(function (string $key): ?array {
+                $meta = GamificationService::BADGES[$key] ?? null;
+
+                return $meta ? ['key' => $key, ...$meta] : null;
+            })
+            ->filter()
+            ->values()
+            ->all();
+
         return view('student.quizzes.result', [
             'attempt' => $attempt,
             'quiz' => $attempt->quiz,
             'questions' => $attempt->quiz->questions,
             'answersByQuestion' => $answersByQuestion,
             'bookmarkedIds' => $bookmarkedIds,
+            'newlyUnlockedBadges' => $newlyUnlockedBadges,
         ]);
     }
 
@@ -286,7 +294,11 @@ class QuizController extends Controller
         if ($user) {
             $user->awardXp($bonusXp);
             $this->gamification->recordDailyStreak($user);
-            $this->gamification->evaluateBadges($user);
+            $newlyUnlocked = $this->gamification->evaluateBadges($user);
+
+            if ($newlyUnlocked !== [] && request()->hasSession()) {
+                request()->session()->put("unlocked_badges_attempt_{$attempt->id}", $newlyUnlocked);
+            }
         }
     }
 }

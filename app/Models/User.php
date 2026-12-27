@@ -80,6 +80,20 @@ class User extends Authenticatable
         return in_array($this->role, $roles, true);
     }
 
+    public function avatarUrl(): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        return asset('storage/'.ltrim($this->avatar_path, '/'));
+    }
+
+    public function avatarInitial(): string
+    {
+        return strtoupper(mb_substr($this->name, 0, 1));
+    }
+
     public function quizzes(): HasMany
     {
         return $this->hasMany(Quiz::class, 'created_by');

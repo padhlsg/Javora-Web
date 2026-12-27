@@ -46,6 +46,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard');
     Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])
+        ->middleware('throttle:20,1')
+        ->name('profile.avatar.update');
+    Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])
+        ->middleware('throttle:20,1')
+        ->name('profile.avatar.destroy');
+    Route::get('/users/{user}', [ProfileController::class, 'showPublic'])->name('users.show');
 
     Route::post('/quizzes/{quiz:slug}/start', [QuizController::class, 'start'])->name('quizzes.start');
     Route::get('/attempts/{attempt}', [QuizController::class, 'play'])->name('attempts.play');
