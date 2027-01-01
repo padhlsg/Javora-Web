@@ -79,6 +79,17 @@
                         <span class="sidebar-label whitespace-nowrap">Beranda</span>
                     </a>
 
+                    <a href="{{ route('zombie-battle.index') }}" title="Zombie Battle"
+                        class="sidebar-nav-link flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('zombie-battle.*') ? 'bg-javora-accent-500 text-white shadow-sm shadow-javora-accent-500/25' : 'text-slate-600 hover:bg-javora-accent-50 hover:text-javora-accent-600' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.5 17.5 3 6V3h3l11.5 11.5" />
+                            <path d="M13 19l6-6" />
+                            <path d="M16 16l4 4" />
+                            <path d="M19 21l2-2" />
+                        </svg>
+                        <span class="sidebar-label whitespace-nowrap">Zombie Battle</span>
+                    </a>
+
                     <a href="{{ route('leaderboard') }}" title="Peringkat"
                         class="sidebar-nav-link flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition {{ request()->routeIs('leaderboard') ? 'bg-javora-600 text-white shadow-sm shadow-javora-600/20' : 'text-slate-600 hover:bg-javora-50 hover:text-javora-600' }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -217,8 +228,8 @@
             </div>
 
             {{-- Bottom Navigation Mobile --}}
-            <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-md border-t border-sky-100 px-4 py-2 lg:hidden" aria-label="Navigasi bawah">
-                <div class="mx-auto max-w-md grid grid-cols-4 gap-1.5">
+            <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-md border-t border-sky-100 px-3 py-2 lg:hidden" aria-label="Navigasi bawah">
+                <div class="mx-auto max-w-md grid grid-cols-5 gap-1">
                     <a href="{{ route('dashboard') }}"
                         class="flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition {{ request()->routeIs('dashboard') ? 'bg-javora-600 text-white' : 'text-slate-500 hover:text-javora-600' }}">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -228,6 +239,17 @@
                             <rect width="7" height="5" x="3" y="16" rx="1" />
                         </svg>
                         <span>Beranda</span>
+                    </a>
+
+                    <a href="{{ route('zombie-battle.index') }}"
+                        class="flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition {{ request()->routeIs('zombie-battle.*') ? 'bg-javora-accent-500 text-white' : 'text-slate-500 hover:text-javora-accent-600' }}">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.5 17.5 3 6V3h3l11.5 11.5" />
+                            <path d="M13 19l6-6" />
+                            <path d="M16 16l4 4" />
+                            <path d="M19 21l2-2" />
+                        </svg>
+                        <span>Battle</span>
                     </a>
 
                     <a href="{{ route('leaderboard') }}"

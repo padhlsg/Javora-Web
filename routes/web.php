@@ -9,6 +9,7 @@ use App\Http\Controllers\Student\HistoryController;
 use App\Http\Controllers\Student\LeaderboardController;
 use App\Http\Controllers\Student\ProfileController;
 use App\Http\Controllers\Student\QuizController;
+use App\Http\Controllers\Student\ZombieBattleController;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
@@ -60,6 +61,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/attempts/{attempt}/save-draft', [QuizController::class, 'saveDraft'])->name('attempts.save-draft');
     Route::post('/attempts/{attempt}/finish', [QuizController::class, 'finish'])->name('attempts.finish');
     Route::get('/attempts/{attempt}/result', [QuizController::class, 'result'])->name('attempts.result');
+
+    Route::get('/zombie-battle', [ZombieBattleController::class, 'index'])->name('zombie-battle.index');
+    Route::post('/zombie-battle/start', [ZombieBattleController::class, 'start'])->name('zombie-battle.start');
+    Route::post('/zombie-battle/answer', [ZombieBattleController::class, 'answer'])->name('zombie-battle.answer');
 
     // Aktor Admin
     Route::middleware('role:admin')

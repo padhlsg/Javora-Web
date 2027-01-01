@@ -74,6 +74,39 @@
         </div>
     </section>
 
+    {{-- Banner Mini-Game: Zombie Battle OOP --}}
+    <section class="rounded-3xl bg-gradient-to-r from-[#0a162c] via-[#13294b] to-[#1f1b3d] p-5 sm:p-6 text-white shadow-md shadow-sky-950/15 ring-1 ring-sky-300/20 relative overflow-hidden">
+        <div class="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-emerald-400/15 blur-2xl"></div>
+        <div class="pointer-events-none absolute left-1/3 -bottom-12 h-36 w-36 rounded-full bg-javora-accent-500/20 blur-2xl"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4">
+                <div class="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-2xl ring-1 ring-white/20">
+                    🧟
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 ring-1 ring-emerald-300/25">
+                            ⚔️ Mini-Game Baru
+                        </span>
+                        <span class="text-[11px] font-semibold text-javora-accent-400">+10 XP / Zombie • Bonus +25 XP</span>
+                    </div>
+                    <h2 class="mt-1.5 text-base sm:text-lg font-extrabold tracking-tight text-white">
+                        Zombie Battle: Lawan Bug Java!
+                    </h2>
+                    <p class="mt-0.5 text-xs sm:text-sm text-slate-300">
+                        Tebas <em>NullPointer Zombie</em> hingga <em>StackOverflow Boss</em> dengan menjawab soal OOP Java sebelum waktumu habis.
+                    </p>
+                </div>
+            </div>
+
+            <a href="{{ route('zombie-battle.index') }}"
+                class="shrink-0 inline-flex items-center justify-center gap-2 rounded-2xl bg-javora-accent-500 px-5 py-3 text-xs sm:text-sm font-extrabold text-white shadow-lg shadow-javora-accent-500/25 transition hover:bg-javora-accent-600 active:scale-[0.99]">
+                <span>⚔️</span>
+                <span>Main Zombie Battle</span>
+            </a>
+        </div>
+    </section>
+
     {{-- Kartu Lanjutkan Belajar jika ada Draft --}}
     @if ($activeDraft)
         @php
