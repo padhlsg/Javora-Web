@@ -34,6 +34,9 @@
                                 <h2 class="text-sm font-extrabold text-javora-600">
                                     {{ $attempt->quiz?->title ?? 'Kuis' }}
                                 </h2>
+                                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold ring-1 {{ $attempt->isRanked() ? 'bg-javora-accent-50 text-javora-accent-600 ring-javora-accent-200' : 'bg-sky-50 text-sky-700 ring-sky-200' }}">
+                                    {{ $attempt->isRanked() ? '🏆 Rank' : '📘 Latihan' }}
+                                </span>
                                 @if ($attempt->status === \App\Models\QuizAttempt::STATUS_DRAFT)
                                     <span class="rounded-full bg-javora-accent-50 px-2.5 py-0.5 text-[10px] font-bold text-javora-accent-600 ring-1 ring-javora-accent-200">
                                         Draft
@@ -66,7 +69,7 @@
                             @else
                                 <a href="{{ route('attempts.result', $attempt) }}"
                                     class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-javora-600 hover:bg-javora-50">
-                                    Lihat Pembahasan
+                                    {{ $attempt->isRanked() ? 'Lihat Hasil' : 'Lihat Pembahasan' }}
                                 </a>
                             @endif
                         </div>

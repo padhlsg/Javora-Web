@@ -8,8 +8,13 @@
 <div class="space-y-6">
     {{-- Ringkasan Hasil --}}
     <section class="rounded-3xl bg-white p-6 sm:p-8 shadow-sm ring-1 ring-slate-200/80 text-center">
-        <div class="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider {{ $attempt->is_passed ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200' }}">
-            {{ $attempt->is_passed ? 'Lulus Kuis' : ($attempt->lives_remaining <= 0 ? 'Nyawa Kopi Habis' : 'Belum Lulus') }}
+        <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider {{ $isRanked ? 'bg-javora-accent-50 text-javora-accent-600 ring-1 ring-javora-accent-200' : 'bg-sky-50 text-sky-700 ring-1 ring-sky-200' }}">
+                {{ $isRanked ? '🏆 Mode Rank' : '📘 Mode Latihan' }}
+            </span>
+            <div class="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider {{ $attempt->is_passed ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200' }}">
+                {{ $attempt->is_passed ? 'Lulus Kuis' : ($isRanked && $attempt->lives_remaining <= 0 ? 'Nyawa Kopi Habis' : 'Belum Lulus') }}
+            </div>
         </div>
 
         <h1 class="mt-4 text-2xl sm:text-3xl font-extrabold text-javora-600">
@@ -29,8 +34,12 @@
             <div class="rounded-2xl bg-javora-accent-50 p-4 ring-1 ring-javora-accent-100">
                 <p class="text-xs font-semibold text-slate-500">XP Didapat</p>
                 <p class="mt-1 text-2xl font-extrabold text-javora-accent-600">+{{ $attempt->xp_earned }}</p>
-                @if ($attempt->bonus_xp > 0)
-                    <p class="text-[11px] font-semibold text-emerald-600">Termasuk +{{ $attempt->bonus_xp }} bonus</p>
+                @if (! $isRanked)
+                    <p class="text-[11px] text-slate-400">Mode Latihan (0 XP)</p>
+                @elseif ($attempt->xp_earned === 0)
+                    <p class="text-[11px] text-slate-400">Belum melewati rekor</p>
+                @elseif ($attempt->bonus_xp > 0)
+                    <p class="text-[11px] font-semibold text-emerald-600">Termasuk bonus rank</p>
                 @else
                     <p class="text-[11px] text-slate-400">Total {{ $attempt->user->xp }} XP</p>
                 @endif
@@ -44,8 +53,10 @@
 
             <div class="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200/70">
                 <p class="text-xs font-semibold text-slate-500">Sisa Nyawa</p>
-                <p class="mt-1 text-2xl font-extrabold text-javora-600">{{ $attempt->lives_remaining }} / 3</p>
-                <p class="text-[11px] text-slate-400">Nyawa kopi</p>
+                <p class="mt-1 text-2xl font-extrabold text-javora-600">
+                    {{ $isRanked ? ($attempt->lives_remaining . ' / 3') : '∞' }}
+                </p>
+                <p class="text-[11px] text-slate-400">{{ $isRanked ? 'Nyawa kopi' : 'Tanpa batas' }}</p>
             </div>
         </div>
 
@@ -96,12 +107,42 @@
         </div>
     </section>
 
-    {{-- Review & Pembahasan Soal --}}
+    {{-- Review & Pembahasan Soal (Hanya Mode Latihan) --}}
+    @if ($isRanked)
+        <section class="rounded-3xl bg-white p-6 sm:p-8 shadow-sm ring-1 ring-slate-200/80 text-center">
+            <span class="inline-flex items-center rounded-full bg-javora-50 px-3 py-1 text-xs font-bold text-javora-600 ring-1 ring-javora-100">
+                Mode Rank • Anti-Curang
+            </span>
+            <h2 class="mt-3 text-lg sm:text-xl font-extrabold text-javora-600">
+                Kunci Jawaban &amp; Pembahasan Disembunyikan
+            </h2>
+            <p class="mt-2 max-w-xl mx-auto text-xs sm:text-sm text-slate-500">
+                Untuk menjaga keadilan Leaderboard, kunci jawaban dan pembahasan tidak ditampilkan pada Mode Rank.
+                Mau belajar konsep dan lihat pembahasan lengkap? Coba <strong>Mode Latihan</strong> pada topik yang sama!
+            </p>
+            @if ($practiceQuiz)
+                <form method="POST" action="{{ route('quizzes.start', $practiceQuiz) }}" class="mt-5">
+                    @csrf
+                    <button type="submit"
+                        class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-sky-700 cursor-pointer">
+                        📘 Buka Mode Latihan ({{ $practiceQuiz->topic }})
+                    </button>
+                </form>
+            @endif
+        </section>
+    @else
     <section class="space-y-4">
         <h2 class="text-lg sm:text-xl font-extrabold text-javora-600">
             Pembahasan Soal ({{ $questions->count() }})
         </h2>
 
+        @php
+            $formatInlineCode = fn (?string $text) => preg_replace(
+                '/`([^`]+)`/',
+                '<code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.88em] font-semibold text-javora-700 ring-1 ring-slate-200/70">$1</code>',
+                e((string) $text)
+            );
+        @endphp
         @foreach ($questions as $index => $question)
             @php
                 $answer = $answersByQuestion->get($question->id);
@@ -120,7 +161,7 @@
                         </span>
                     @elseif ($isCorrect)
                         <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
-                            Benar (+10 XP)
+                            Benar
                         </span>
                     @else
                         <span class="rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 ring-1 ring-rose-200">
@@ -130,7 +171,7 @@
                 </div>
 
                 <h3 class="mt-2.5 text-sm sm:text-base font-bold text-javora-600">
-                    {{ $question->question_text }}
+                    {!! $formatInlineCode($question->question_text) !!}
                 </h3>
 
                 @if ($question->code_snippet)
@@ -140,22 +181,23 @@
                 <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
                     <div class="rounded-xl p-3 {{ $answer ? ($isCorrect ? 'bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200' : 'bg-rose-50 text-rose-900 ring-1 ring-rose-200') : 'bg-slate-50 text-slate-600 ring-1 ring-slate-200' }}">
                         <span class="block text-[11px] font-bold uppercase opacity-75">Jawaban Kamu</span>
-                        <span class="font-semibold">{{ $answer?->option?->option_text ?? 'Belum dijawab' }}</span>
+                        <span class="font-semibold">{!! $formatInlineCode($answer?->option?->option_text ?? 'Belum dijawab') !!}</span>
                     </div>
 
                     <div class="rounded-xl bg-emerald-50/70 p-3 text-emerald-900 ring-1 ring-emerald-200/80">
                         <span class="block text-[11px] font-bold uppercase opacity-75">Kunci Jawaban</span>
-                        <span class="font-semibold">{{ $correctOption?->option_text ?? '-' }}</span>
+                        <span class="font-semibold">{!! $formatInlineCode($correctOption?->option_text ?? '-') !!}</span>
                     </div>
                 </div>
 
                 @if ($question->explanation)
                     <div class="mt-3 rounded-xl bg-javora-50 p-3.5 text-xs sm:text-sm text-javora-700 ring-1 ring-javora-100">
-                        <span class="font-bold">Pembahasan:</span> {{ $question->explanation }}
+                        <span class="font-bold">Pembahasan:</span> {!! $formatInlineCode($question->explanation) !!}
                     </div>
                 @endif
             </article>
         @endforeach
     </section>
+    @endif
 </div>
 @endsection

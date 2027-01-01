@@ -26,20 +26,23 @@
             </form>
 
             <div class="flex items-center gap-2 sm:gap-3">
-                {{-- Indikator 3 Nyawa Kopi --}}
-                <div id="lives-indicator" class="inline-flex items-center gap-1 rounded-full bg-javora-50 px-3 py-1.5 ring-1 ring-javora-100" title="Sisa nyawa kopi">
-                    @for ($i = 1; $i <= 3; $i++)
-                        <svg data-life="{{ $i }}"
-                            class="h-4 w-4 transition {{ $i <= $attempt->lives_remaining ? 'text-javora-accent-500' : 'text-slate-300' }}"
-                            viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M18 8h1a4 4 0 0 1 0 8h-1v1a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a1 1 0 0 1 1-1h15a1 1 0 0 1 0 1Zm0 6h1a2 2 0 1 0 0-4h-1v4ZM6 2a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm4 0a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm4 0a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Z" />
-                        </svg>
-                    @endfor
-                </div>
+                @if ($isRanked)
+                    <span class="inline-flex items-center gap-1 rounded-full bg-javora-50 px-3 py-1.5 text-xs font-bold text-javora-600 ring-1 ring-javora-100">
+                        🔒 Mode Ujian
+                    </span>
+                @else
+                    <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-700 ring-1 ring-sky-200">
+                        📘 Mode Latihan • Nyawa ∞
+                    </span>
+                @endif
 
                 {{-- XP Badge --}}
                 <span id="xp-badge" class="inline-flex items-center gap-1 rounded-full bg-javora-accent-50 px-3 py-1.5 text-xs font-bold text-javora-accent-600 ring-1 ring-javora-accent-100">
-                    ⚡ <span id="user-xp-value">{{ auth()->user()->xp }}</span> XP
+                    @if ($isRanked)
+                        🏆 Rank • <span id="user-xp-value">{{ auth()->user()->xp }}</span> XP
+                    @else
+                        Tanpa XP
+                    @endif
                 </span>
             </div>
         </div>
@@ -78,9 +81,16 @@
         </div>
 
         {{-- Kartu Pertanyaan --}}
+        @php
+            $formatInlineCode = fn (?string $text) => preg_replace(
+                '/`([^`]+)`/',
+                '<code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.88em] font-semibold text-javora-700 ring-1 ring-slate-200/70">$1</code>',
+                e((string) $text)
+            );
+        @endphp
         <div class="rounded-3xl bg-white p-5 sm:p-7 shadow-sm ring-1 ring-slate-200/80">
             <h1 class="text-base sm:text-lg font-extrabold text-javora-600 leading-relaxed">
-                {{ $question->question_text }}
+                {!! $formatInlineCode($question->question_text) !!}
             </h1>
 
             @if ($question->code_snippet)
@@ -109,7 +119,7 @@
                             {{ $letters[$idx] ?? ($idx + 1) }}
                         </span>
                         <span class="flex-1 text-sm font-semibold text-slate-800 leading-snug">
-                            {{ $option->option_text }}
+                            {!! $formatInlineCode($option->option_text) !!}
                         </span>
                     </button>
                 @endforeach
@@ -220,7 +230,13 @@
 
                 const data = await response.json();
 
-                // Update warna pilihan (benar = hijau, salah dipilih = merah)
+                // Mode Rank: langsung lanjut ke soal berikutnya tanpa menampilkan benar/salah/kunci jawaban
+                if (data.is_ranked) {
+                    window.location.href = data.next_url;
+                    return;
+                }
+
+                // Update warna pilihan (Mode Latihan)
                 optionButtons.forEach((btn) => {
                     btn.disabled = true;
                     const optId = Number(btn.dataset.optionId);
@@ -233,34 +249,34 @@
                     }
                 });
 
-                // Update indikator nyawa kopi
-                document.querySelectorAll('#lives-indicator [data-life]').forEach((icon) => {
-                    const idx = Number(icon.dataset.life);
-                    icon.classList.toggle('text-javora-accent-500', idx <= data.lives_remaining);
-                    icon.classList.toggle('text-slate-300', idx > data.lives_remaining);
-                });
-
                 if (userXpEl && typeof data.user_xp !== 'undefined') {
                     userXpEl.textContent = data.user_xp;
                 }
 
-                // Tampilkan umpan balik langsung
+                // Tampilkan umpan balik langsung (Mode Latihan)
                 feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
 
                 if (data.is_correct) {
                     feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
                     feedbackIcon.className = 'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white text-sm font-bold';
                     feedbackIcon.textContent = '✓';
-                    feedbackTitle.textContent = 'Jawaban Benar! (+10 XP)';
+                    feedbackTitle.textContent = 'Jawaban Benar!';
                 } else {
                     feedbackBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
                     feedbackIcon.className = 'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rose-600 text-white text-sm font-bold';
                     feedbackIcon.textContent = '✕';
-                    feedbackTitle.textContent = 'Kurang Tepat (-1 Nyawa Kopi) • Jawaban benar: ' + (data.correct_option_text || '-');
+                    feedbackTitle.textContent = 'Kurang Tepat • Jawaban benar: ' + (data.correct_option_text || '-');
                 }
 
-                feedbackExplanation.textContent = data.explanation || '';
+                const formatInlineCode = (str) => String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/`([^`]+)`/g, '<code class="rounded-md bg-white/70 px-1.5 py-0.5 font-mono text-[0.88em] font-semibold">$1</code>');
 
+                feedbackExplanation.innerHTML = formatInlineCode(data.explanation || '');
+
+                submitBtn.classList.remove('inline-flex');
                 submitBtn.classList.add('hidden');
                 nextBtn.href = data.next_url;
                 nextLabel.textContent = data.finished ? 'Lihat Hasil & Pembahasan' : 'Soal Berikutnya';
@@ -270,6 +286,27 @@
                 submitBtn.disabled = false;
                 submitBtn.querySelector('span').textContent = 'Kirim Jawaban';
                 alert('Gagal mengirim jawaban. Periksa koneksi lalu coba lagi.');
+            }
+        });
+
+        // Keyboard shortcuts: 1-4 / A-D pilih jawaban, Enter kirim/lanjut
+        document.addEventListener('keydown', (event) => {
+            if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return;
+
+            const key = event.key.toLowerCase();
+            if (!locked) {
+                const indexMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+                if (key in indexMap && optionButtons[indexMap[key]]) {
+                    optionButtons[indexMap[key]].click();
+                    return;
+                }
+                if (key === 'enter' && !submitBtn.disabled) {
+                    event.preventDefault();
+                    submitBtn.click();
+                }
+            } else if (key === 'enter' && !nextBtn.classList.contains('hidden')) {
+                event.preventDefault();
+                nextBtn.click();
             }
         });
 

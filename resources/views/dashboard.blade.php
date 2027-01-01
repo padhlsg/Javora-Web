@@ -116,34 +116,29 @@
     <section>
         <div class="flex items-center justify-between mb-4">
             <div>
-                <h2 class="text-lg sm:text-xl font-extrabold text-javora-600">Eksplorasi Topik Java</h2>
-                <p class="text-xs sm:text-sm text-slate-500">Pilih topik latihan untuk mengasah logika &amp; OOP Java</p>
+                <h2 class="text-lg sm:text-xl font-extrabold text-javora-600">Eksplorasi Topik OOP Java</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Pilih <strong>Mode Latihan</strong> (10 soal + pembahasan) atau <strong>Mode Rank</strong> (35 soal + XP &amp; Leaderboard)</p>
             </div>
-            <span class="text-xs font-bold text-slate-400">{{ $quizCards->count() }} Topik Tersedia</span>
+            <span class="text-xs font-bold text-slate-400">{{ $topicCards->count() }} Topik Tersedia</span>
         </div>
 
-        @if ($quizCards->isEmpty())
+        @if ($topicCards->isEmpty())
             <div class="rounded-3xl bg-white p-10 text-center ring-1 ring-slate-200/80">
                 <p class="text-sm font-semibold text-slate-600">Belum ada kuis yang dipublikasikan saat ini.</p>
                 <p class="mt-1 text-xs text-slate-400">Tunggu admin mempublikasikan topik kuis Java baru.</p>
             </div>
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                @foreach ($quizCards as $card)
+                @foreach ($topicCards as $card)
                     @php
-                        $quiz = $card['quiz'];
                         $difficultyMap = [
                             'beginner' => ['label' => 'Beginner', 'class' => 'bg-emerald-50 text-emerald-700 ring-emerald-200'],
                             'intermediate' => ['label' => 'Intermediate', 'class' => 'bg-amber-50 text-amber-700 ring-amber-200'],
                             'advanced' => ['label' => 'Advanced', 'class' => 'bg-rose-50 text-rose-700 ring-rose-200'],
                         ];
-                        $diff = $difficultyMap[$quiz->difficulty] ?? ['label' => ucfirst($quiz->difficulty), 'class' => 'bg-slate-100 text-slate-700 ring-slate-200'];
-
-                        $statusClass = match ($card['status']) {
-                            'Draft' => 'bg-javora-accent-50 text-javora-accent-600 ring-javora-accent-200',
-                            'Selesai' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-                            default => 'bg-slate-100 text-slate-600 ring-slate-200',
-                        };
+                        $diff = $difficultyMap[$card['difficulty']] ?? ['label' => ucfirst($card['difficulty']), 'class' => 'bg-slate-100 text-slate-700 ring-slate-200'];
+                        $practice = $card['practice'];
+                        $ranked = $card['ranked'];
                     @endphp
 
                     <article class="flex flex-col justify-between rounded-3xl bg-white p-5 sm:p-6 shadow-sm ring-1 ring-slate-200/80 transition hover:shadow-md hover:ring-javora-200">
@@ -152,82 +147,74 @@
                                 <span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 {{ $diff['class'] }}">
                                     {{ $diff['label'] }}
                                 </span>
-                                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 {{ $statusClass }}">
-                                    {{ $card['status'] }}
-                                </span>
+                                @if ($ranked && $ranked['best_attempt'])
+                                    <span class="inline-flex items-center rounded-full bg-javora-accent-50 px-2.5 py-1 text-[11px] font-bold text-javora-accent-600 ring-1 ring-javora-accent-200">
+                                        Rekor Rank: {{ (int) round($ranked['best_attempt']->percentage) }}%
+                                    </span>
+                                @elseif ($ranked && $ranked['draft'])
+                                    <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 ring-1 ring-amber-200">
+                                        Draft Rank
+                                    </span>
+                                @endif
                             </div>
 
                             <h3 class="mt-3.5 text-base sm:text-lg font-extrabold text-javora-600 leading-snug">
-                                {{ $quiz->title }}
+                                {{ $card['topic'] }}
                             </h3>
 
-                            @if ($quiz->description)
+                            @if ($card['description'])
                                 <p class="mt-1.5 text-xs sm:text-sm text-slate-500 line-clamp-2">
-                                    {{ $quiz->description }}
+                                    {{ $card['description'] }}
                                 </p>
                             @endif
 
-                            <div class="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-500">
-                                <span class="inline-flex items-center gap-1">
-                                    <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                        <polyline points="14 2 14 8 20 8" />
-                                    </svg>
-                                    {{ $quiz->questions_count }} Soal
-                                </span>
-                                @if ($quiz->duration_minutes)
-                                    <span class="inline-flex items-center gap-1">
-                                        <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <circle cx="12" cy="12" r="10" />
-                                            <polyline points="12 6 12 12 16 14" />
-                                        </svg>
-                                        {{ $quiz->duration_minutes }} Menit
+                            <div class="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                                @if ($practice)
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-sky-700 ring-1 ring-sky-200/80">
+                                        📘 Latihan: {{ $practice['quiz']->questions_count }} soal
                                     </span>
                                 @endif
-                                <span class="inline-flex items-center gap-1">
-                                    <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                                        <polyline points="22 4 12 14.01 9 11.01" />
-                                    </svg>
-                                    Lulus &ge; {{ $quiz->passing_score }}%
-                                </span>
+                                @if ($ranked)
+                                    <span class="inline-flex items-center gap-1 rounded-full bg-javora-accent-50 px-2.5 py-1 text-javora-accent-600 ring-1 ring-javora-accent-200/80">
+                                        🏆 Rank: {{ $ranked['quiz']->questions_count }} soal • {{ $ranked['quiz']->duration_minutes }}m
+                                    </span>
+                                @endif
                             </div>
                         </div>
 
-                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                            <div class="text-xs">
-                                @if ($card['best_attempt'])
-                                    <span class="text-slate-400 block">Skor Terbaik</span>
-                                    <span class="font-extrabold text-javora-600">
-                                        {{ (int) round($card['best_attempt']->percentage) }}%
-                                        <span class="font-semibold {{ $card['best_attempt']->is_passed ? 'text-emerald-600' : 'text-rose-600' }}">
-                                            ({{ $card['best_attempt']->is_passed ? 'Lulus' : 'Belum Lulus' }})
-                                        </span>
-                                    </span>
-                                @elseif ($card['draft'])
-                                    <span class="text-slate-400 block">Progres Draft</span>
-                                    <span class="font-extrabold text-javora-accent-600">
-                                        {{ $card['answered_in_draft'] }}/{{ $quiz->questions_count }} soal
-                                    </span>
+                        <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            @if ($practice)
+                                @if ($practice['draft'])
+                                    <a href="{{ route('attempts.play', $practice['draft']) }}"
+                                        class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs font-bold text-sky-700 transition hover:bg-sky-100">
+                                        Lanjutkan Latihan
+                                    </a>
                                 @else
-                                    <span class="text-slate-400 block">Hadiah</span>
-                                    <span class="font-extrabold text-javora-accent-600">+10 XP / soal benar</span>
+                                    <form method="POST" action="{{ route('quizzes.start', $practice['quiz']) }}">
+                                        @csrf
+                                        <button type="submit"
+                                            class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-javora-600 transition hover:bg-javora-50 cursor-pointer">
+                                            {{ $practice['best_attempt'] ? 'Ulangi Latihan' : 'Mode Latihan' }}
+                                        </button>
+                                    </form>
                                 @endif
-                            </div>
+                            @endif
 
-                            @if ($card['draft'])
-                                <a href="{{ route('attempts.play', $card['draft']) }}"
-                                    class="inline-flex items-center gap-1.5 rounded-xl bg-javora-accent-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-javora-accent-600">
-                                    Lanjutkan
-                                </a>
-                            @else
-                                <form method="POST" action="{{ route('quizzes.start', $quiz) }}">
-                                    @csrf
-                                    <button type="submit"
-                                        class="inline-flex items-center gap-1.5 rounded-xl bg-javora-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-javora-700 cursor-pointer">
-                                        {{ $card['best_attempt'] ? 'Coba Lagi' : 'Mulai Kuis' }}
-                                    </button>
-                                </form>
+                            @if ($ranked)
+                                @if ($ranked['draft'])
+                                    <a href="{{ route('attempts.play', $ranked['draft']) }}"
+                                        class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-javora-accent-500 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-javora-accent-600">
+                                        Lanjutkan Rank
+                                    </a>
+                                @else
+                                    <form method="POST" action="{{ route('quizzes.start', $ranked['quiz']) }}">
+                                        @csrf
+                                        <button type="submit"
+                                            class="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-javora-600 px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-javora-700 cursor-pointer">
+                                            {{ $ranked['best_attempt'] ? 'Ulangi Mode Rank' : 'Mode Rank' }}
+                                        </button>
+                                    </form>
+                                @endif
                             @endif
                         </div>
                     </article>

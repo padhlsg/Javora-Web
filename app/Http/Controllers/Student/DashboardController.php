@@ -29,46 +29,61 @@ class DashboardController extends Controller
         $activeDraft = null;
         $completedQuizIds = [];
 
-        $quizCards = $quizzes->map(function (Quiz $quiz) use (&$activeDraft, &$completedQuizIds) {
-            $draft = $quiz->attempts->firstWhere('status', QuizAttempt::STATUS_DRAFT);
-            $finishedAttempts = $quiz->attempts->whereIn('status', [
-                QuizAttempt::STATUS_COMPLETED,
-                QuizAttempt::STATUS_FAILED,
-            ]);
-            $bestAttempt = $finishedAttempts->sortByDesc('percentage')->first();
+        $topicGroups = $quizzes->groupBy(fn (Quiz $quiz) => $quiz->topic ?: $quiz->title);
 
-            if ($draft && (! $activeDraft || $draft->updated_at->gt($activeDraft->updated_at))) {
-                $draft->setRelation('quiz', $quiz);
-                $activeDraft = $draft;
-            }
+        $topicCards = $topicGroups->map(function ($group, string $topicName) use (&$activeDraft, &$completedQuizIds) {
+            $practiceQuiz = $group->firstWhere('mode', Quiz::MODE_PRACTICE);
+            $rankedQuiz = $group->firstWhere('mode', Quiz::MODE_RANKED);
+            $primary = $practiceQuiz ?? $rankedQuiz ?? $group->first();
 
-            if ($finishedAttempts->where('status', QuizAttempt::STATUS_COMPLETED)->isNotEmpty()) {
-                $completedQuizIds[] = $quiz->id;
-            }
+            $buildSlot = function (?Quiz $quiz) use (&$activeDraft, &$completedQuizIds): ?array {
+                if (! $quiz) {
+                    return null;
+                }
 
-            $status = 'Belum Mulai';
-            if ($draft) {
-                $status = 'Draft';
-            } elseif ($bestAttempt) {
-                $status = 'Selesai';
-            }
+                $draft = $quiz->attempts->firstWhere('status', QuizAttempt::STATUS_DRAFT);
+                $finishedAttempts = $quiz->attempts->whereIn('status', [
+                    QuizAttempt::STATUS_COMPLETED,
+                    QuizAttempt::STATUS_FAILED,
+                ]);
+                $bestAttempt = $finishedAttempts->sortByDesc('percentage')->first();
+
+                if ($draft && (! $activeDraft || $draft->updated_at->gt($activeDraft->updated_at))) {
+                    $draft->setRelation('quiz', $quiz);
+                    $activeDraft = $draft;
+                }
+
+                if ($finishedAttempts->where('status', QuizAttempt::STATUS_COMPLETED)->isNotEmpty()) {
+                    $completedQuizIds[] = $quiz->id;
+                }
+
+                return [
+                    'quiz' => $quiz,
+                    'draft' => $draft,
+                    'best_attempt' => $bestAttempt,
+                    'answered_in_draft' => $draft ? (int) $draft->answers_count : 0,
+                ];
+            };
 
             return [
-                'quiz' => $quiz,
-                'status' => $status,
-                'draft' => $draft,
-                'best_attempt' => $bestAttempt,
-                'answered_in_draft' => $draft ? (int) $draft->answers_count : 0,
+                'topic' => $topicName,
+                'description' => $primary?->description,
+                'difficulty' => $primary?->difficulty ?? 'beginner',
+                'practice' => $buildSlot($practiceQuiz),
+                'ranked' => $buildSlot($rankedQuiz),
             ];
-        });
+        })->values();
 
         $finishedAttemptsAll = QuizAttempt::query()
             ->where('user_id', $user->id)
             ->whereIn('status', [QuizAttempt::STATUS_COMPLETED, QuizAttempt::STATUS_FAILED])
             ->get();
 
-        $averageAccuracy = $finishedAttemptsAll->isNotEmpty()
-            ? (int) round($finishedAttemptsAll->avg('percentage'))
+        $rankedFinishedAttempts = $finishedAttemptsAll->where('mode', QuizAttempt::MODE_RANKED);
+        $accuracySource = $rankedFinishedAttempts->isNotEmpty() ? $rankedFinishedAttempts : $finishedAttemptsAll;
+
+        $averageAccuracy = $accuracySource->isNotEmpty()
+            ? (int) round($accuracySource->avg('percentage'))
             : 0;
 
         $higherXpCount = User::query()
@@ -80,7 +95,7 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'user' => $user,
-            'quizCards' => $quizCards,
+            'topicCards' => $topicCards,
             'activeDraft' => $activeDraft,
             'completedQuizzesCount' => count(array_unique($completedQuizIds)),
             'totalAttemptsCount' => $finishedAttemptsAll->count(),

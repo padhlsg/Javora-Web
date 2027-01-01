@@ -40,10 +40,10 @@ class User extends Authenticatable
      */
     public const RANKS = [
         ['tier' => 1, 'name' => 'Byte Novice', 'min_xp' => 0],
-        ['tier' => 2, 'name' => 'Syntax Crafter', 'min_xp' => 100],
-        ['tier' => 3, 'name' => 'Class Builder', 'min_xp' => 250],
-        ['tier' => 4, 'name' => 'OOP Architect', 'min_xp' => 500],
-        ['tier' => 5, 'name' => 'JVM Maestro', 'min_xp' => 900],
+        ['tier' => 2, 'name' => 'Syntax Crafter', 'min_xp' => 200],
+        ['tier' => 3, 'name' => 'Class Builder', 'min_xp' => 450],
+        ['tier' => 4, 'name' => 'OOP Architect', 'min_xp' => 750],
+        ['tier' => 5, 'name' => 'JVM Maestro', 'min_xp' => 1100],
         ['tier' => 6, 'name' => 'Java Grandmaster', 'min_xp' => 1500],
     ];
 

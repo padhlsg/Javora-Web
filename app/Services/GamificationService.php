@@ -9,9 +9,11 @@ use Carbon\Carbon;
 
 class GamificationService
 {
-    public const PASS_BONUS_XP = 25;
+    public const XP_PER_CORRECT = 2;
 
-    public const PERFECT_SCORE_BONUS_XP = 25;
+    public const PASS_BONUS_XP = 10;
+
+    public const PERFECT_SCORE_BONUS_XP = 15;
 
     /**
      * Catalog of student achievement badges.
@@ -45,8 +47,8 @@ class GamificationService
             'icon' => 'trophy',
         ],
         'xp_500' => [
-            'title' => 'OOP Architect',
-            'description' => 'Kumpulkan minimal 500 XP untuk mencapai rank OOP Architect.',
+            'title' => 'Pejuang 500 XP',
+            'description' => 'Kumpulkan minimal 500 XP dari Mode Rank.',
             'icon' => 'bolt',
         ],
     ];

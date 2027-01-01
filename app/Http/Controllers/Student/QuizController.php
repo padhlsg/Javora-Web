@@ -45,8 +45,9 @@ class QuizController extends Controller
         $attempt = QuizAttempt::query()->create([
             'user_id' => $request->user()->id,
             'quiz_id' => $quiz->id,
+            'mode' => $quiz->mode ?? Quiz::MODE_PRACTICE,
             'status' => QuizAttempt::STATUS_DRAFT,
-            'lives_remaining' => 3,
+            'lives_remaining' => $quiz->isRanked() ? 3 : 99,
             'xp_earned' => 0,
             'score' => 0,
             'total_points' => $totalPoints,
@@ -84,9 +85,16 @@ class QuizController extends Controller
 
         $answeredIds = $attempt->answers->pluck('question_id')->all();
         $questions = $quiz->questions;
-        $currentQuestion = $questions->first(fn (Question $q) => ! in_array($q->id, $answeredIds, true));
+        $unanswered = $questions
+            ->reject(fn (Question $q) => in_array($q->id, $answeredIds, true))
+            ->values();
 
-        if (! $currentQuestion || $attempt->lives_remaining <= 0) {
+        $isRanked = $attempt->isRanked();
+        $currentQuestion = $unanswered->isNotEmpty()
+            ? ($isRanked ? $unanswered->random() : $unanswered->first())
+            : null;
+
+        if (! $currentQuestion || ($isRanked && $attempt->lives_remaining <= 0)) {
             $this->finalizeAttempt($attempt);
 
             return redirect()->route('attempts.result', $attempt);
@@ -109,6 +117,7 @@ class QuizController extends Controller
             'totalQuestions' => $totalQuestions,
             'remainingSeconds' => $remainingSeconds,
             'isBookmarked' => $isBookmarked,
+            'isRanked' => $isRanked,
         ]);
     }
 
@@ -140,7 +149,9 @@ class QuizController extends Controller
         $correctOption = $question->options->firstWhere('is_correct', true);
         $user = $request->user();
 
-        $result = DB::transaction(function () use ($attempt, $question, $selectedOption, $user) {
+        $isRanked = $attempt->isRanked();
+
+        $result = DB::transaction(function () use ($attempt, $question, $selectedOption, $user, $isRanked) {
             $existing = QuizAnswer::query()
                 ->where('quiz_attempt_id', $attempt->id)
                 ->where('question_id', $question->id)
@@ -158,9 +169,7 @@ class QuizController extends Controller
 
                 if ($isCorrect) {
                     $attempt->score += (int) $question->points;
-                    $attempt->xp_earned += 10;
-                    $user->awardXp(10);
-                } else {
+                } elseif ($isRanked) {
                     $attempt->lives_remaining = max(0, $attempt->lives_remaining - 1);
                 }
 
@@ -172,7 +181,7 @@ class QuizController extends Controller
             $totalQuestions = $attempt->quiz()->first()->questions()->count();
             $answeredCount = $attempt->answers()->count();
 
-            $isFinished = ($answeredCount >= $totalQuestions) || ($attempt->lives_remaining <= 0);
+            $isFinished = ($answeredCount >= $totalQuestions) || ($isRanked && $attempt->lives_remaining <= 0);
 
             if ($isFinished) {
                 $this->finalizeAttempt($attempt);
@@ -189,14 +198,11 @@ class QuizController extends Controller
         $user->refresh();
         $attempt->refresh();
 
-        return response()->json([
-            'is_correct' => $result['is_correct'],
-            'correct_option_id' => $correctOption?->id,
-            'correct_option_text' => $correctOption?->option_text,
-            'explanation' => $question->explanation ?? 'Tidak ada penjelasan tambahan untuk soal ini.',
-            'lives_remaining' => $attempt->lives_remaining,
+        $payload = [
+            'mode' => $attempt->mode,
+            'is_ranked' => $isRanked,
             'xp_earned' => $attempt->xp_earned,
-            'xp_gained' => $result['is_correct'] ? 10 : 0,
+            'xp_gained' => 0,
             'user_xp' => $user->xp,
             'user_level' => $user->level,
             'user_rank' => $user->rankName(),
@@ -204,7 +210,18 @@ class QuizController extends Controller
             'next_url' => $result['finished']
                 ? route('attempts.result', $attempt)
                 : route('attempts.play', $attempt),
-        ]);
+        ];
+
+        // Mode Rank tidak membocorkan benar/salah, sisa nyawa, kunci jawaban, maupun pembahasan saat mengerjakan
+        if (! $isRanked) {
+            $payload['is_correct'] = $result['is_correct'];
+            $payload['lives_remaining'] = $attempt->lives_remaining;
+            $payload['correct_option_id'] = $correctOption?->id;
+            $payload['correct_option_text'] = $correctOption?->option_text;
+            $payload['explanation'] = $question->explanation ?? 'Tidak ada penjelasan tambahan untuk soal ini.';
+        }
+
+        return response()->json($payload);
     }
 
     public function saveDraft(Request $request, QuizAttempt $attempt): RedirectResponse
@@ -256,6 +273,17 @@ class QuizController extends Controller
             ->values()
             ->all();
 
+        $isRanked = $attempt->isRanked();
+        $practiceQuiz = null;
+
+        if ($isRanked && $attempt->quiz->topic) {
+            $practiceQuiz = Quiz::query()
+                ->where('topic', $attempt->quiz->topic)
+                ->where('mode', Quiz::MODE_PRACTICE)
+                ->where('is_published', true)
+                ->first();
+        }
+
         return view('student.quizzes.result', [
             'attempt' => $attempt,
             'quiz' => $attempt->quiz,
@@ -263,6 +291,8 @@ class QuizController extends Controller
             'answersByQuestion' => $answersByQuestion,
             'bookmarkedIds' => $bookmarkedIds,
             'newlyUnlockedBadges' => $newlyUnlockedBadges,
+            'isRanked' => $isRanked,
+            'practiceQuiz' => $practiceQuiz,
         ]);
     }
 
@@ -273,6 +303,7 @@ class QuizController extends Controller
         }
 
         $quiz = $attempt->quiz()->first();
+        $isRanked = $attempt->isRanked();
         $totalPoints = max(1, (int) ($attempt->total_points ?: $quiz->questions()->sum('points')));
         $percentage = round(($attempt->score / $totalPoints) * 100, 2);
         $isPassed = $percentage >= (int) $quiz->passing_score;
@@ -280,19 +311,54 @@ class QuizController extends Controller
         $attempt->total_points = $totalPoints;
         $attempt->percentage = $percentage;
         $attempt->is_passed = $isPassed;
-        $attempt->status = $attempt->lives_remaining <= 0
+        $attempt->status = ($isRanked && $attempt->lives_remaining <= 0)
             ? QuizAttempt::STATUS_FAILED
             : QuizAttempt::STATUS_COMPLETED;
         $attempt->completed_at = now();
 
+        $user = $attempt->user()->first();
+
+        if (! $isRanked) {
+            // Mode Latihan: tidak memberikan XP dan tidak memengaruhi Leaderboard
+            $attempt->bonus_xp = 0;
+            $attempt->xp_earned = 0;
+            $attempt->save();
+
+            if ($user) {
+                $this->gamification->recordDailyStreak($user);
+            }
+
+            return;
+        }
+
+        // Mode Rank: XP kecil (anti-inflasi) & dihitung berdasarkan selisih rekor terbaik (anti-farming XP)
+        $xpPerCorrect = GamificationService::XP_PER_CORRECT;
         $bonusXp = $this->gamification->calculateCompletionBonusXp($attempt);
+        $correctCount = $attempt->answers()->where('is_correct', true)->count();
+        $rawXp = ($correctCount * $xpPerCorrect) + $bonusXp;
+
+        $previousBestRawXp = QuizAttempt::query()
+            ->where('user_id', $attempt->user_id)
+            ->where('quiz_id', $attempt->quiz_id)
+            ->where('mode', QuizAttempt::MODE_RANKED)
+            ->where('id', '!=', $attempt->id)
+            ->whereIn('status', [QuizAttempt::STATUS_COMPLETED, QuizAttempt::STATUS_FAILED])
+            ->withCount(['answers as correct_answers_count' => fn ($q) => $q->where('is_correct', true)])
+            ->get()
+            ->map(fn (QuizAttempt $prev) => ($prev->correct_answers_count * $xpPerCorrect) + (int) $prev->bonus_xp)
+            ->max() ?? 0;
+
+        $netXp = max(0, $rawXp - (int) $previousBestRawXp);
+
         $attempt->bonus_xp = $bonusXp;
-        $attempt->xp_earned += $bonusXp;
+        $attempt->xp_earned = $netXp;
         $attempt->save();
 
-        $user = $attempt->user()->first();
         if ($user) {
-            $user->awardXp($bonusXp);
+            if ($netXp > 0) {
+                $user->awardXp($netXp);
+            }
+
             $this->gamification->recordDailyStreak($user);
             $newlyUnlocked = $this->gamification->evaluateBadges($user);
 

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'user_id',
     'quiz_id',
+    'mode',
     'status',
     'lives_remaining',
     'xp_earned',
@@ -23,6 +24,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class QuizAttempt extends Model
 {
+    public const MODE_PRACTICE = 'practice';
+
+    public const MODE_RANKED = 'ranked';
+
     public const STATUS_DRAFT = 'draft';
 
     public const STATUS_COMPLETED = 'completed';
@@ -57,5 +62,15 @@ class QuizAttempt extends Model
     public function answers(): HasMany
     {
         return $this->hasMany(QuizAnswer::class);
+    }
+
+    public function isPractice(): bool
+    {
+        return $this->mode !== self::MODE_RANKED;
+    }
+
+    public function isRanked(): bool
+    {
+        return $this->mode === self::MODE_RANKED;
     }
 }
